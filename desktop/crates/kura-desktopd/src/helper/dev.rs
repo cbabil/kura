@@ -113,6 +113,7 @@ impl DevHelper {
             system: Arc::new(system::DevSystem::new(dir.path().to_owned())),
             apps: Arc::new(apps::DevApps::new(dir.path().to_owned()).expect("the development catalog")),
             browsers: Arc::new(browsers::DevBrowsers::default()),
+            drives: Arc::new(backends::SampleDrives),
         };
         Self { service: Service::new(auth, root, backends), _accounts: dir }
     }

@@ -5,12 +5,14 @@
  * appTypes.ts and re-exported here.
  */
 import type { AppChange, Catalog } from './catalogTypes'
+import type { Drive } from './driveTypes'
 import type { FileChange, Folder, Trashed } from './filesTypes'
 import type { SettingChange, Settings } from './settingsTypes'
 import type { Container, ContainerAction, JournalFilter, JournalPage, LogLine, PowerKind, TerminalHandlers, TerminalSession, UpdateKind, UpdateStatus } from './appTypes'
 
 export * from './appTypes'
 export * from './catalogTypes'
+export * from './driveTypes'
 export * from './filesTypes'
 export * from './settingsTypes'
 
@@ -91,6 +93,12 @@ export interface Proc {
   mem: number
 }
 
+/** One temperature sensor, by the name the device gives it. */
+export interface Sensor {
+  name: string
+  tempC: number
+}
+
 export type Range = '1h' | '24h'
 
 /** History the server keeps: 1 h at one sample per 2 s, 24 h at one per minute. */
@@ -98,10 +106,10 @@ export const HOUR_POINTS = 1800
 export const DAY_POINTS = 1440
 export const DAY_STEP_MS = 60_000
 
-/** Messages on the WebSocket /api/stats. */
+/** Messages on the WebSocket /api/stats; units and sensors come every 10 s. */
 export type StatsMessage =
-  | { type: 'snapshot'; history: Record<Range, Sample[]>; units: Unit[]; procs: Proc[] }
-  | { type: 'sample'; sample: Sample; units?: Unit[]; procs?: Proc[] }
+  | { type: 'snapshot'; history: Record<Range, Sample[]>; units: Unit[]; procs: Proc[]; sensors?: Sensor[] }
+  | { type: 'sample'; sample: Sample; units?: Unit[]; procs?: Proc[]; sensors?: Sensor[] }
 
 export interface WindowGeometry {
   x: number
@@ -145,6 +153,8 @@ export interface Api {
   changeSetting(change: SettingChange): Promise<void>
   /** One's own password; the current one proves who asks. */
   changePassword(current: string, password: string): Promise<void>
+  /** Every drive's health, as the drives report it (administrators). */
+  drives(): Promise<Drive[]>
   /** The apps Kura ships and the last job (administrators). */
   catalog(): Promise<Catalog>
   /** Starts installing, updating or removing one app. */

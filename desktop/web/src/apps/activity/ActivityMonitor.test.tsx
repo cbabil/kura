@@ -34,6 +34,7 @@ describe('ActivityMonitor', () => {
     ['Network', 'Download'],
     ['Storage', '/var/lib/docker'],
     ['Services', 'docker'],
+    ['Sensors', 'coretemp Package id 0'],
   ])('shows the %s view', async (view, text) => {
     show(view)
     expect((await screen.findAllByText(text)).length).toBeGreaterThan(0)
@@ -50,6 +51,21 @@ describe('ActivityMonitor', () => {
     const quiet = { ...createMockApi(), stats: () => () => {} }
     show('CPU', quiet, true)
     expect(screen.getByText(/Waiting for the first measurement/)).toBeInTheDocument()
+  })
+})
+
+describe('Activity Monitor › Sensors', () => {
+  it('lists every sensor by name with its temperature', async () => {
+    show('Sensors')
+    const table = await screen.findByRole('table', { name: 'Temperature sensors' })
+    const rows = Array.from(table.querySelectorAll('tbody tr')).map((row) => row.textContent)
+    expect(rows).toHaveLength(6)
+    expect(rows[3]).toBe('nvme Composite33.9 °C')
+  })
+
+  it('says so when the device has no sensor', () => {
+    show('Sensors', { ...createMockApi(), stats: () => () => {} })
+    expect(screen.getByText('This device reports no temperature.')).toBeInTheDocument()
   })
 })
 

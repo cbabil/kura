@@ -6,7 +6,7 @@
  * The server sends the 1 h and 24 h history in the snapshot; the 24 h series
  * gains one point a minute.
  */
-import { DAY_POINTS, DAY_STEP_MS, HOUR_POINTS, type Api, type Proc, type Range, type Sample, type StatsMessage, type Unit } from '../api'
+import { DAY_POINTS, DAY_STEP_MS, HOUR_POINTS, type Api, type Proc, type Range, type Sample, type Sensor, type StatsMessage, type Unit } from '../api'
 
 export interface Stats {
   latest: Sample | null
@@ -14,9 +14,11 @@ export interface Stats {
   units: Unit[]
   /** Busiest first. */
   procs: Proc[]
+  /** Every temperature sensor, as last read (every 10 s). */
+  sensors: Sensor[]
 }
 
-export const emptyStats: Stats = { latest: null, history: { '1h': [], '24h': [] }, units: [], procs: [] }
+export const emptyStats: Stats = { latest: null, history: { '1h': [], '24h': [] }, units: [], procs: [], sensors: [] }
 
 
 const keepLast = <T,>(list: T[], n: number) => (list.length > n ? list.slice(list.length - n) : list)
@@ -24,7 +26,7 @@ const busiestFirst = (procs: Proc[]) => [...procs].sort((a, b) => b.cpu - a.cpu)
 
 export function applyMessage(state: Stats, m: StatsMessage): Stats {
   if (m.type === 'snapshot') {
-    return { latest: m.history['1h'].at(-1) ?? null, history: m.history, units: m.units, procs: busiestFirst(m.procs) }
+    return { latest: m.history['1h'].at(-1) ?? null, history: m.history, units: m.units, procs: busiestFirst(m.procs), sensors: m.sensors ?? [] }
   }
   const day = state.history['24h']
   const lastDay = day.at(-1)
@@ -37,6 +39,7 @@ export function applyMessage(state: Stats, m: StatsMessage): Stats {
     },
     units: m.units ?? state.units,
     procs: m.procs ? busiestFirst(m.procs) : state.procs,
+    sensors: m.sensors ?? state.sensors,
   }
 }
 

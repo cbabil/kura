@@ -30,6 +30,9 @@ usr/lib/${b}/migrations/002-console-font.sh
 usr/lib/${b}/pkg-hooks.sh
 usr/lib/${b}/avahi-daemon.conf
 usr/lib/systemd/system/avahi-daemon.service.d/10-${b}.conf
+usr/sbin/smartctl
+usr/sbin/smartd
+usr/lib/systemd/system/smartmontools.service.d/10-${b}.conf
 usr/lib/${b}/release
 var/lib/dpkg/info/${b}.list
 usr/lib/${b}/firstboot-setup.sh
@@ -66,6 +69,7 @@ ${w}/network-online.target.wants/NetworkManager-wait-online.service
 ${w}/timers.target.wants/apt-daily.timer
 ${w}/timers.target.wants/apt-daily-upgrade.timer
 ${w}/sysinit.target.wants/systemd-timesyncd.service
+${w}/multi-user.target.wants/smartmontools.service
 EOF
 }
 

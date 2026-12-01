@@ -21,6 +21,7 @@ use crate::apps::Apps;
 use crate::authenticate::Authenticator;
 use crate::browser::Browsers;
 use crate::docker::Docker;
+use crate::drives::Drives;
 use crate::journal::Journal;
 use crate::machine::Machine;
 use crate::policy::{Action, Gate};
@@ -37,6 +38,7 @@ pub struct Backends {
     pub system: Arc<dyn System>,
     pub apps: Arc<dyn Apps>,
     pub browsers: Arc<dyn Browsers>,
+    pub drives: Arc<dyn Drives>,
 }
 
 /// Requests to Docker, the journal and apt in flight at most; more are
@@ -62,6 +64,7 @@ pub struct Service {
     system: Arc<dyn System>,
     apps: Arc<dyn Apps>,
     browsers: Arc<dyn Browsers>,
+    drives: Arc<dyn Drives>,
     root: SysRoot,
     terminals: Terminals,
 }
@@ -86,6 +89,7 @@ impl Service {
             system: backends.system,
             apps: backends.apps,
             browsers: backends.browsers,
+            drives: backends.drives,
             terminals: Terminals::new(backends.shells, root.clone()),
             root,
         }

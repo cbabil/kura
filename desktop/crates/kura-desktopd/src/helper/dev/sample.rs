@@ -2,6 +2,7 @@
 //! to the interface's mock API so both look alike.
 
 use kura_desktop_core::containers::{Container, LogLine};
+use kura_desktop_core::drives::{Attention, Drive, DriveKind};
 use kura_desktop_core::journal::{JournalEntry, JournalPage};
 
 use kura_desktop_core::journal::JournalQuery;
@@ -93,4 +94,40 @@ pub fn journal(ask: &JournalQuery) -> JournalPage {
             })
             .collect(),
     }
+}
+
+/// A SATA drive that is well, and an NVMe drive that passes its own check
+/// with media errors: the figures of the drive ADR-039 began with.
+pub fn drives() -> Vec<Drive> {
+    let well = Drive {
+        name: "sda".into(),
+        model: "Example SSD 500GB".into(),
+        kind: DriveKind::Sata,
+        size: Some(500_107_862_016),
+        passed: Some(true),
+        wear_percent: Some(9),
+        spare_percent: None,
+        spare_threshold: None,
+        temp_c: Some(29),
+        power_on_hours: Some(12_345),
+        unsafe_shutdowns: Some(7),
+        media_errors: Some(0),
+        attention: Vec::new(),
+    };
+    let worn = Drive {
+        name: "nvme0".into(),
+        model: "Samsung SSD 980 PRO 250GB".into(),
+        kind: DriveKind::Nvme,
+        size: Some(250_059_350_016),
+        wear_percent: Some(2),
+        spare_percent: Some(97),
+        spare_threshold: Some(10),
+        temp_c: Some(33),
+        power_on_hours: Some(6608),
+        unsafe_shutdowns: Some(101),
+        media_errors: Some(136),
+        attention: vec![Attention::MediaErrors],
+        ..well.clone()
+    };
+    vec![well, worn]
 }

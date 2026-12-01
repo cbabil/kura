@@ -8,3 +8,7 @@ jq
 systemd
 # kura.local on the local network
 avahi-daemon
+# Drive health and sensors (ADR-039)
+smartmontools
+nvme-cli
+lm-sensors

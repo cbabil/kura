@@ -35,6 +35,18 @@ describe('applyMessage', () => {
     expect(st.procs).toHaveLength(1)
   })
 
+  it('keeps the sensors as last read', () => {
+    const cpu = { name: 'coretemp Core 0', tempC: 45 }
+    let st = applyMessage(emptyStats, { type: 'snapshot', history: { '1h': [], '24h': [] }, units: [], procs: [], sensors: [cpu] })
+    expect(st.sensors).toEqual([cpu])
+    st = applyMessage(st, { type: 'sample', sample: s(1) })
+    expect(st.sensors).toEqual([cpu])
+    st = applyMessage(st, { type: 'sample', sample: s(2), sensors: [{ ...cpu, tempC: 50 }] })
+    expect(st.sensors[0].tempC).toBe(50)
+    // a server from before the sensors sends none
+    expect(applyMessage(st, { type: 'snapshot', history: { '1h': [], '24h': [] }, units: [], procs: [] }).sensors).toEqual([])
+  })
+
   it('caps the day at 1440 samples', () => {
     const day = Array.from({ length: 1440 }, (_, i) => s(i * 60_000))
     let st = applyMessage(emptyStats, { type: 'snapshot', history: { '1h': [], '24h': day }, units: [], procs: [] })

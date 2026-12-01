@@ -5,7 +5,9 @@ use kura_desktop_core::containers::ContainerAction;
 
 use super::*;
 use crate::authenticate::tests::{FakePam, root};
-use crate::fakes::{CONTAINER, FakeApps, FakeBrowsers, FakeDocker, FakeJournal, FakeMachine, FakeShell, FakeSystem};
+use crate::fakes::{
+    CONTAINER, FakeApps, FakeBrowsers, FakeDocker, FakeDrives, FakeJournal, FakeMachine, FakeShell, FakeSystem,
+};
 use crate::terminal::MAX_PER_USER;
 
 pub(crate) struct Rig {
@@ -17,6 +19,7 @@ pub(crate) struct Rig {
     pub system: Arc<FakeSystem>,
     pub apps: Arc<FakeApps>,
     pub browsers: Arc<FakeBrowsers>,
+    pub drives: Arc<FakeDrives>,
     pub dir: tempfile::TempDir,
 }
 
@@ -26,6 +29,7 @@ pub(crate) fn rig() -> Rig {
     let (shells, machine, system) =
         (Arc::<FakeShell>::default(), Arc::<FakeMachine>::default(), Arc::<FakeSystem>::default());
     let (apps, browsers) = (Arc::<FakeApps>::default(), Arc::<FakeBrowsers>::default());
+    let drives = Arc::<FakeDrives>::default();
     let backends = Backends {
         docker: docker.clone(),
         journal: journal.clone(),
@@ -34,6 +38,7 @@ pub(crate) fn rig() -> Rig {
         system: system.clone(),
         apps: apps.clone(),
         browsers: browsers.clone(),
+        drives: drives.clone(),
     };
 
     let auth = Arc::new(Authenticator::new(Box::new(FakePam), root.clone()));
@@ -46,6 +51,7 @@ pub(crate) fn rig() -> Rig {
         system,
         apps,
         browsers,
+        drives,
         dir,
     }
 }

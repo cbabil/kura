@@ -9,12 +9,14 @@ use tokio::sync::broadcast;
 
 use super::collector::Collector;
 use super::history::History;
+use super::temp::Sensor;
 use super::{Proc, Sample};
 use crate::units::{Unit, UnitSource};
 
 /// The sampling period.
 pub const PERIOD: Duration = Duration::from_secs(2);
-/// Units are listed every this many ticks (10 s), since that is costlier.
+/// Units are listed and every sensor is read every this many ticks (10 s),
+/// since that is costlier.
 const UNITS_EVERY: u64 = 5;
 /// Ticks between re-reads of user names, sensors and mounts (1 min).
 const REFRESH_EVERY: u64 = 30;
@@ -35,12 +37,15 @@ enum Message<'a> {
         history: Ranges<'a>,
         units: &'a [Unit],
         procs: &'a [Proc],
+        sensors: &'a [Sensor],
     },
     Sample {
         sample: &'a Sample,
         #[serde(skip_serializing_if = "Option::is_none")]
         units: Option<&'a [Unit]>,
         procs: &'a [Proc],
+        #[serde(skip_serializing_if = "Option::is_none")]
+        sensors: Option<&'a [Sensor]>,
     },
 }
 
@@ -49,6 +54,9 @@ struct State {
     history: History,
     units: Vec<Unit>,
     procs: Vec<Proc>,
+    sensors: Vec<Sensor>,
+    /// Set when the sensors were read since the last sample went out.
+    sensors_fresh: bool,
 }
 
 /// Holds history and fans samples out to subscribers as JSON text.
@@ -74,8 +82,14 @@ impl StatsHub {
     pub fn subscribe(&self) -> (String, broadcast::Receiver<Arc<str>>) {
         let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         let history = Ranges { hour: state.history.hour(), day: state.history.day() };
-        let msg = Message::Snapshot { history, units: &state.units, procs: &state.procs };
+        let msg = Message::Snapshot { history, units: &state.units, procs: &state.procs, sensors: &state.sensors };
         (to_json(&msg), self.tx.subscribe())
+    }
+
+    /// Keeps the sensors' readings; they go out with the next sample.
+    pub fn set_sensors(&self, sensors: Vec<Sensor>) {
+        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        (state.sensors, state.sensors_fresh) = (sensors, true);
     }
 
     /// Records a sample and sends it; `units` is `Some` when freshly listed.
@@ -86,8 +100,10 @@ impl StatsHub {
             state.units = units;
         }
         state.procs = procs;
+        let sensors_fresh = std::mem::take(&mut state.sensors_fresh);
         let units = fresh.then_some(state.units.as_slice());
-        let text: Arc<str> = to_json(&Message::Sample { sample: &sample, units, procs: &state.procs }).into();
+        let sensors = sensors_fresh.then_some(state.sensors.as_slice());
+        let text: Arc<str> = to_json(&Message::Sample { sample: &sample, units, procs: &state.procs, sensors }).into();
         state.history.push(sample);
         // No receiver is not an error: nobody has Activity Monitor open.
         let _ = self.tx.send(text);
@@ -117,15 +133,19 @@ impl Sampler {
     pub async fn step(&mut self) {
         let refresh = self.tick > 0 && self.tick.is_multiple_of(REFRESH_EVERY);
         let t = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64);
-        let collector = self.collector.clone();
+        let slow = self.tick.is_multiple_of(UNITS_EVERY);
+        let (collector, hub) = (self.collector.clone(), self.hub.clone());
         let read = tokio::task::spawn_blocking(move || {
             let mut c = collector.lock().unwrap_or_else(PoisonError::into_inner);
             if refresh {
                 c.refresh();
             }
+            if slow {
+                hub.set_sensors(c.sensors());
+            }
             c.collect(t, Instant::now())
         });
-        let list = async { if self.tick.is_multiple_of(UNITS_EVERY) { self.list_units().await } else { None } };
+        let list = async { if slow { self.list_units().await } else { None } };
         let (read, units) = tokio::join!(read, list);
         self.tick += 1;
         match read {

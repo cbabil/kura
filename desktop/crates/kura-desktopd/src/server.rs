@@ -6,6 +6,7 @@ mod auth;
 mod browser;
 mod catalog;
 mod containers;
+mod drives;
 mod files;
 pub mod guard;
 mod journal;
@@ -120,6 +121,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/api/containers/{id}/logs", get(containers::logs))
         .route("/api/containers/{id}/{action}", post(containers::act))
         .route("/api/journal", get(journal::read))
+        .route("/api/drives", get(drives::read))
         .route("/api/updates", get(machine::status))
         .route("/api/updates/{what}", post(machine::update))
         .route("/api/power/{how}", post(machine::power))

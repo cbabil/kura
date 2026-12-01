@@ -25,6 +25,7 @@ async fn ask_does_the_named_action_and_nothing_else() {
         ("control-container", "{}"),
         ("control-container", r#"{"id":"aaaaaaaaaaaa","action":"kill"}"#),
         ("list-containers", "{}"),
+        ("read-drives", r#"{"device":"/dev/sda"}"#),
         ("update-status", r#"["x"]"#),
         ("control-container", r#"{"id":"aaaaaaaaaaaa","action":"restart","extra":1}"#),
         ("container-logs", r#"{"id":"aaaaaaaaaaaa","lines":"many"}"#),
@@ -150,6 +151,18 @@ async fn the_journal_is_for_administrators() {
     }
     rig.journal.down.store(true, Ordering::Relaxed);
     assert!(matches!(rig.service.read_journal(&anna, 10, "", -1, "").await, Err(Refusal::Unavailable(_))));
+}
+
+#[tokio::test]
+async fn the_drives_health_is_for_administrators() {
+    let rig = rig();
+    let (anna, bob) = (rig.sign_in("anna").await, rig.sign_in("bob").await);
+    assert_eq!(rig.service.ask(&bob, "read-drives", "").await, Err(Refusal::Admin));
+    let drives = rig.service.ask(&anna, "read-drives", "").await.unwrap();
+    assert!(drives.contains(r#""name":"nvme0""#) && drives.contains(r#""attention":["media_errors"]"#), "{drives}");
+    assert!(!drives.contains("serial"), "{drives}");
+    rig.drives.down.store(true, Ordering::Relaxed);
+    assert!(matches!(rig.service.ask(&anna, "read-drives", "").await, Err(Refusal::Unavailable(_))));
 }
 
 /// Gives the fake root the Browser's command and programs (ADR-036).

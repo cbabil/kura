@@ -12,9 +12,10 @@ import { useStats, useSystem } from '../../shell/DesktopData'
 import { WindowToolbar } from '../../shell/WindowToolbar'
 import type { AppProps } from '../types'
 import { Sidebar, ViewBody } from '../parts'
+import { SensorsView } from './Sensors'
 import { CpuView, MemoryView, NetworkView, ServicesView, StorageView, SummaryView, type ViewProps } from './views'
 
-export const ACTIVITY_VIEWS = ['Summary', 'CPU', 'Memory', 'Storage', 'Network', 'Services'] as const
+export const ACTIVITY_VIEWS = ['Summary', 'CPU', 'Memory', 'Storage', 'Network', 'Sensors', 'Services'] as const
 export type ActivityView = (typeof ACTIVITY_VIEWS)[number]
 
 /** Each section's label in the catalogue. */
@@ -24,6 +25,7 @@ export const VIEW_LABELS: Record<ActivityView, MessageKey> = {
   Memory: 'activity.view.Memory',
   Storage: 'activity.view.Storage',
   Network: 'activity.view.Network',
+  Sensors: 'activity.view.Sensors',
   Services: 'activity.view.Services',
 }
 
@@ -33,6 +35,7 @@ const VIEWS: Record<ActivityView, { glyph: GlyphName; Component: (p: ViewProps) 
   Memory: { glyph: 'memory', Component: MemoryView, live: true },
   Storage: { glyph: 'disk', Component: StorageView, live: true },
   Network: { glyph: 'network', Component: NetworkView, live: true },
+  Sensors: { glyph: 'temp', Component: SensorsView, live: false },
   Services: { glyph: 'services', Component: ServicesView, live: false },
 }
 

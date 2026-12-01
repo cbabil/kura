@@ -89,7 +89,7 @@ fake_rootfs() {
     file_has "${control}" "Maintainer: "
     # what Kura needs from Debian, from the list in the repo, so an upgraded
     # device gets a package a later version added (ADR-030)
-    file_has "${control}" "Depends: bash, jq, systemd, avahi-daemon"
+    file_has "${control}" "Depends: bash, jq, systemd, avahi-daemon, smartmontools, nvme-cli, lm-sensors"
     [ -x "${STAGE}/DEBIAN/postinst" ]
     file_has "${STAGE}/DEBIAN/postinst" "/usr/lib/kura/pkg-hooks.sh"
     run grep -c "__BRAND" "${STAGE}/DEBIAN/postinst"
@@ -176,6 +176,15 @@ link() { echo "${PKG_ROOT}/etc/systemd/system/$1.wants/$2"; }
     file_has "${BATS_TEST_TMPDIR}/systemctl" "systemctl try-restart kura-helper.service kura-desktopd.service kura-issue.service"
     # avahi takes Kura's settings (its drop-in came with this package)
     file_has "${BATS_TEST_TMPDIR}/systemctl" "systemctl try-restart avahi-daemon.service"
+    # smartd starts under Kura's drop-in, also where it had failed (ADR-039)
+    file_has "${BATS_TEST_TMPDIR}/systemctl" "systemctl restart smartmontools.service"
+    # ...but not where the owner switched it off
+    rm "${BATS_TEST_TMPDIR}/systemctl"
+    systemctl() { echo "systemctl $*" >> "${BATS_TEST_TMPDIR}/systemctl"; [ "$1" != is-enabled ]; }
+    run kura_configure 0.5.9
+    [ "$status" -eq 0 ]
+    run grep -c "systemctl restart smartmontools.service" "${BATS_TEST_TMPDIR}/systemctl"
+    [ "$output" = "0" ]
     # the rest (hardening, new units) takes effect at the next start: say so
     [ -e "${PKG_ROOT}/run/reboot-required" ]
 }

@@ -45,11 +45,14 @@ pub enum Action {
     Browser,
     /// Quit the shared Browser.
     BrowserStop,
+    /// The health of every drive, as the drives themselves report it
+    /// (ADR-039).
+    ReadDrives,
 }
 
 impl Action {
     /// Every action.
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 17] = [
         Self::Terminal,
         Self::Files,
         Self::ListContainers,
@@ -66,6 +69,7 @@ impl Action {
         Self::ChangeApp,
         Self::Browser,
         Self::BrowserStop,
+        Self::ReadDrives,
     ];
 
     /// The action's name on the wire and in the journal.
@@ -87,6 +91,7 @@ impl Action {
             Self::ChangeApp => "change-app",
             Self::Browser => "browser",
             Self::BrowserStop => "browser-stop",
+            Self::ReadDrives => "read-drives",
         }
     }
 

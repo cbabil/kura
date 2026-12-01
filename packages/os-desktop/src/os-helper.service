@@ -2,7 +2,8 @@
 # It checks passwords through PAM, asks systemd to start a terminal's shell as
 # the signed-in user (the shell runs in a unit of its own, outside this
 # sandbox), talks to Docker on its socket, reads the journal, and has
-# settings changed and updates installed by units of their own. The D-Bus
+# settings changed and updates installed by units of their own, and reads
+# the drives' health with smartctl. The D-Bus
 # policy lets only the __BRAND__-desktop user call it. No network: Docker's
 # socket and the system bus are unix sockets.
 [Unit]
@@ -18,7 +19,16 @@ NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=read-only
 PrivateTmp=yes
-PrivateDevices=yes
+# Drive health (ADR-039): smartctl, run by the helper, opens the drives, and
+# no other device may be opened. The drives are opened for reading, but a
+# SMART command is a pass-through command, which root may send on such a
+# handle: what keeps the drives safe is that the helper runs smartctl with
+# fixed arguments only. It makes no device files.
+CapabilityBoundingSet=~CAP_MKNOD
+DevicePolicy=closed
+DeviceAllow=block-sd r
+DeviceAllow=block-blkext r
+DeviceAllow=char-nvme r
 PrivateNetwork=yes
 ProtectKernelTunables=yes
 ProtectKernelModules=yes

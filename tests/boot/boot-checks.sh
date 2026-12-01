@@ -393,6 +393,16 @@ mdns_answers() {
         sudo_run "iptables -S INPUT" | grep -q -- '-p udp .*--dport 5353 .*-j ACCEPT'
 }
 
+# Drive health (ADR-039): smartctl is there and smartd is enabled with
+# Kura's drop-in. A VM has no drive with SMART and Debian's unit does not
+# start in one, so "enabled and not failed" is what can be asked here.
+drives_watched() {
+    ssh_run "test -x /usr/sbin/smartctl" &&
+        ssh_run "systemctl is-enabled --quiet smartmontools.service" &&
+        ssh_run "systemctl show -p ExecStart smartmontools.service" | grep -q -- '-q never' &&
+        ! ssh_run "systemctl is-failed --quiet smartmontools.service"
+}
+
 docker_answers() { sudo_run "docker info --format '{{.ServerVersion}}'" | grep -q .; }
 
 record_identity() {

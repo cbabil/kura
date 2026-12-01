@@ -1,8 +1,10 @@
 //! Stand-ins for Docker, the journal and systemd, for this crate's tests and
 //! desktopd's (the `fakes` feature).
 
+mod drives;
 mod system;
 
+pub use drives::FakeDrives;
 pub use system::{FakeApps, FakeMachine, FakeSystem};
 
 use crate::browser::Browsers;
