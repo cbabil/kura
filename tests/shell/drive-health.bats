@@ -53,7 +53,8 @@ setup() {
     install_drive_health "${ROOTFS}" kura
     grep -qxF "ExecStart=" "${DROPIN}"
     grep -qxF 'ExecStart=/usr/sbin/smartd -n -q never $smartd_opts' "${DROPIN}"
-    [ "$(stat -f %Lp "${DROPIN}" 2>/dev/null || stat -c %a "${DROPIN}")" = "644" ]
+    # GNU stat first: on Linux `stat -f` is about the file system and succeeds.
+    [ "$(stat -c %a "${DROPIN}" 2>/dev/null || stat -f %Lp "${DROPIN}")" = "644" ]
     run grep -c "__BRAND__" "${DROPIN}"
     [ "$output" = "0" ]
 }
