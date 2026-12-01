@@ -79,3 +79,20 @@ fn bind_reports_a_busy_port_and_keeps_explicit_addresses() {
     assert!(err.to_string().contains("cannot listen"));
     assert!(bind("[::]:0".parse().unwrap()).is_ok(), "IPv6, or IPv4 without it");
 }
+
+#[tokio::test]
+async fn stops_when_its_memory_is_spent_and_not_before() {
+    let served = within_budget(std::future::ready(Ok(())), std::future::pending()).await;
+    assert!(served.is_ok(), "the server's own result wins");
+
+    let usage = budget::Usage { anon: 95 << 20, max: 96 << 20 };
+    let err = within_budget(std::future::pending(), std::future::ready(usage)).await.unwrap_err();
+    assert_eq!(err.to_string(), "memory is spent (95 of 96 MiB); stopping so systemd starts a fresh server");
+}
+
+#[test]
+fn small_pages_turns_huge_pages_off_where_there_are_any() {
+    small_pages();
+    #[cfg(target_os = "linux")]
+    assert!(rustix::thread::transparent_huge_pages_are_disabled().unwrap());
+}

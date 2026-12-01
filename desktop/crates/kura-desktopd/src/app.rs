@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum_server::tls_rustls::RustlsConfig;
+use kura_desktop_core::budget;
 use kura_desktop_core::root::SysRoot;
 use kura_desktop_core::stats::collector::Collector;
 use kura_desktop_core::stats::disks::Statvfs;
@@ -32,9 +33,11 @@ pub enum StartError {
     Tls(String, String, std::io::Error),
     #[error("server failed: {0}")]
     Serve(std::io::Error),
+    #[error("memory is spent ({0}); stopping so systemd starts a fresh server")]
+    Memory(budget::Usage),
 }
 
-/// Runs desktopd until the listener fails.
+/// Runs desktopd until the listener fails or its memory is spent.
 ///
 /// # Errors
 /// See [`StartError`].
@@ -44,11 +47,21 @@ pub async fn run(config: Config) -> Result<(), StartError> {
     let hub = StatsHub::new();
     let collector = Collector::new(root.clone(), Box::new(Statvfs));
     tokio::spawn(Sampler::new(hub.clone(), collector, units().await).run(PERIOD));
-    let mut state = AppState::new(helper, hub, root, &config.state_dir);
+    let mut state = AppState::new(helper, hub, root.clone(), &config.state_dir);
     if cfg!(feature = "dev-auth") {
         state.fallback_uid = Some(1000);
     }
     let listener = bind(config.listen)?;
+    // Said once, so a watch that cannot see its limit does not go unnoticed.
+    match budget::read(&root) {
+        Some(usage) => tracing::info!("memory: {usage}; stopping at 90%"),
+        None => tracing::info!("no memory limit to watch"),
+    }
+    within_budget(serve(config, listener, state), budget::exceeded(root, budget::CHECK_EVERY)).await
+}
+
+/// Serves `state` on `listener`: HTTPS, or plain HTTP in development.
+async fn serve(config: Config, listener: TcpListener, mut state: AppState) -> Result<(), StartError> {
     if config.http {
         state.scheme = "http";
         return serve_http(listener, router(Arc::new(state))).await;
@@ -58,6 +71,18 @@ pub async fn run(config: Config) -> Result<(), StartError> {
         .await
         .map_err(|e| StartError::Tls(crt.display().to_string(), key.display().to_string(), e))?;
     serve_tls(listener, tls, router(Arc::new(state))).await
+}
+
+/// `serving`, cut short with [`StartError::Memory`] once `spent` resolves:
+/// desktopd's data nearly fills its systemd limit (see [`budget`]).
+async fn within_budget(
+    serving: impl Future<Output = Result<(), StartError>>,
+    spent: impl Future<Output = budget::Usage>,
+) -> Result<(), StartError> {
+    tokio::select! {
+        result = serving => result,
+        usage = spent => Err(StartError::Memory(usage)),
+    }
 }
 
 /// Binds `addr`; on a host without IPv6, `[::]` falls back to `0.0.0.0`.
@@ -129,6 +154,18 @@ pub async fn serve_http(listener: TcpListener, app: Router) -> Result<(), StartE
     );
     let service = app.into_make_service_with_connect_info::<SocketAddr>();
     axum::serve(listener, service).await.map_err(StartError::Serve)
+}
+
+/// Keeps desktopd's memory in ordinary 4 kB pages; call once at start.
+///
+/// Where the kernel hands out 2 MB pages to everyone ("always"), a few bytes
+/// in use keep a whole page resident: 4 MB of data once counted as 45 MB
+/// against the service's limit, and rising (ADR-038).
+pub fn small_pages() {
+    #[cfg(target_os = "linux")]
+    if let Err(e) = rustix::thread::disable_transparent_huge_pages(true) {
+        tracing::warn!("huge pages stay on: {e}");
+    }
 }
 
 /// Makes rustls use the ring provider; call once before serving TLS.

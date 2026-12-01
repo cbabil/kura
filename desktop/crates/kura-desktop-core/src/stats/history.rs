@@ -37,7 +37,8 @@ impl Minute {
     }
 
     /// The minute's means and hottest temperature, on top of its last sample
-    /// (which gives the time, memory total and disks).
+    /// (which gives the time and memory total; volumes stay with the newest
+    /// sample).
     fn average(&self, last: &Sample) -> Sample {
         let n = f64::from(self.n);
         Sample {
@@ -47,7 +48,9 @@ impl Minute {
             net_rx: (self.net_rx / n).round(),
             net_tx: (self.net_tx / n).round(),
             temp_c: self.temp_c,
-            ..last.clone()
+            t: last.t,
+            mem_total: last.mem_total,
+            disks: Vec::new(),
         }
     }
 }
@@ -78,6 +81,12 @@ impl History {
         }
         self.minute.bucket = bucket;
         self.minute.add(&sample);
+        // Volumes are read from the latest sample only. Thousands of kept
+        // lists of names, each allocated among a tick's short-lived data, are
+        // what once pinned desktopd's freed memory (ADR-038).
+        if let Some(previous) = self.hour.back_mut() {
+            previous.disks = Vec::new();
+        }
         push_bounded(&mut self.hour, sample, HOUR_POINTS);
     }
 
@@ -126,6 +135,19 @@ mod tests {
         h.push(sample(60_000, 90.0));
         let d = &h.day()[0];
         assert_eq!((d.t, d.cpu, d.mem_used, d.net_rx, d.temp_c), (30_000, 15.0, 200, 15.0, Some(45.0)));
+    }
+
+    #[test]
+    fn only_the_newest_sample_keeps_its_volumes() {
+        let disks = vec![crate::stats::DiskUsage { mount: "/".into(), used: 1, size: 2 }];
+        let mut h = History::new();
+        for m in 0..3 {
+            h.push(Sample { disks: disks.clone(), ..sample(m * DAY_STEP_MS, 1.0) });
+        }
+        let kept: Vec<usize> = h.hour().iter().map(|s| s.disks.len()).collect();
+        assert_eq!(kept, [0, 0, 1], "the interface reads volumes from the latest sample only");
+        assert!(h.day().iter().all(|s| s.disks.is_empty()));
+        assert_eq!(h.day().len(), 2);
     }
 
     #[test]

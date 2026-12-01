@@ -4,6 +4,11 @@ use std::process::ExitCode;
 
 use kura_desktopd::config::{Config, Env};
 
+/// desktopd allocates a little every two seconds for as long as the server
+/// is up; this allocator gives freed memory back, where musl's kept it.
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 #[tokio::main]
 async fn main() -> ExitCode {
     tracing_subscriber::fmt()
@@ -11,6 +16,7 @@ async fn main() -> ExitCode {
         .without_time()
         .with_ansi(std::io::IsTerminal::is_terminal(&std::io::stdout()))
         .init();
+    kura_desktopd::app::small_pages();
     let config = match Config::parse(std::env::args().skip(1), &Env::from_process()) {
         Ok(c) => c,
         Err(msg) => {

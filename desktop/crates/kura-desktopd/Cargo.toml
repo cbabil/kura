@@ -12,6 +12,8 @@ build = "build.rs"
 # A fake password check (any user, password "kura") and plain HTTP, for
 # development on a Mac. Never in release builds for the image.
 dev-auth = ["dep:kura-helper", "dep:kura-agent", "dep:tempfile"]
+# Runs the soak example on the platform's allocator, not desktopd's.
+soak-musl = []
 
 [dependencies]
 kura-desktop-core.workspace = true
@@ -32,7 +34,9 @@ kura-helper = { path = "../kura-helper", optional = true }
 # In development the file agent runs inside desktopd, on a thread.
 kura-agent = { path = "../kura-agent", optional = true }
 tempfile = { workspace = true, optional = true }
-rustix = { workspace = true, features = ["termios", "pty", "process"] }
+rustix = { workspace = true, features = ["termios", "pty", "process", "thread"] }
+# The allocator: see main.rs.
+mimalloc.workspace = true
 
 [dev-dependencies]
 # Paused clocks, for timeouts that would take real seconds.
