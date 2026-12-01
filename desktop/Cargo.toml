@@ -26,6 +26,7 @@ rustix = { version = "1", features = ["fs"] }
 zbus = { version = "6", default-features = false, features = ["tokio", "proxy", "service"] }
 zeroize = { version = "1", features = ["serde", "std"] }
 libc = "0.2"
+mimalloc = "0.1"
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
 tempfile = "3"
 tower = { version = "0.5", features = ["util"] }

@@ -65,6 +65,7 @@ export interface Sample {
   netTx: number
   /** Highest temperature sensor, or null when the device has none. */
   tempC: number | null
+  /** In a history, only the newest sample lists its volumes. */
   disks: DiskUsage[]
 }
 
