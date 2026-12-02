@@ -30,6 +30,8 @@ trait SdUnit {
 trait SdService {
     #[zbus(property)]
     fn memory_current(&self) -> zbus::Result<u64>;
+    #[zbus(property, name = "NRestarts")]
+    fn restarts(&self) -> zbus::Result<u32>;
 }
 
 /// systemd answers this many unit lookups at once.
@@ -57,8 +59,8 @@ impl SystemdUnits {
         let services = raw.into_iter().filter(|u| u.0.ends_with(".service") && u.2 == "loaded");
         let mut units: Vec<Unit> = futures_util::stream::iter(services)
             .map(|(name, _, _, active, _, _, path, ..)| async move {
-                let (mem, since) = self.details(&path).await;
-                Unit::from_systemd(name, &active, mem, since)
+                let (mem, since, restarts) = self.details(&path).await;
+                Unit::from_systemd(name, &active, mem, since, restarts)
             })
             .buffer_unordered(CONCURRENT)
             .collect()
@@ -67,19 +69,21 @@ impl SystemdUnits {
         Ok(units)
     }
 
-    /// `MemoryCurrent` and `StateChangeTimestamp`; either is `None` when
-    /// systemd does not answer.
-    async fn details(&self, path: &OwnedObjectPath) -> (Option<u64>, Option<u64>) {
-        let mem = async {
+    /// `MemoryCurrent`, `StateChangeTimestamp` and `NRestarts`; each is
+    /// `None` when systemd does not answer.
+    async fn details(&self, path: &OwnedObjectPath) -> (Option<u64>, Option<u64>, Option<u32>) {
+        let service = async {
             let p = SdServiceProxy::builder(&self.conn).path(path.clone());
-            p.cache_properties(CacheProperties::No).build().await?.memory_current().await
+            let p = p.cache_properties(CacheProperties::No).build().await?;
+            zbus::Result::Ok(tokio::join!(p.memory_current(), p.restarts()))
         };
         let since = async {
             let p = SdUnitProxy::builder(&self.conn).path(path.clone());
             p.cache_properties(CacheProperties::No).build().await?.state_change_timestamp().await
         };
-        let (mem, since) = tokio::join!(mem, since);
-        (mem.ok(), since.ok())
+        let (service, since) = tokio::join!(service, since);
+        let (mem, restarts) = service.map_or((None, None), |(mem, restarts)| (mem.ok(), restarts.ok()));
+        (mem, since.ok(), restarts)
     }
 }
 
@@ -104,5 +108,6 @@ mod tests {
         let units = SystemdUnits::connect().await.unwrap().list().await.unwrap();
         assert!(units.iter().any(|u| u.name == "dbus.service" || u.name == "ssh.service"), "{units:?}");
         assert!(units.windows(2).all(|w| w[0].name <= w[1].name));
+        assert!(units.iter().any(|u| u.restarts.is_some()), "{units:?}");
     }
 }

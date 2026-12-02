@@ -57,7 +57,7 @@ impl Service {
             }
             Action::ReadJournal => {
                 let a: JournalArgs = parse(args)?;
-                self.read_journal(ticket, a.lines, &a.unit, a.priority, &a.after).await
+                self.read_journal(ticket, &a).await
             }
             Action::UpdateStatus => self.update_status(ticket).await,
             Action::StartUpdate => self.start_update(ticket, parse::<UpdateArgs>(args)?.what).await.map(done),
@@ -129,17 +129,12 @@ impl Service {
     /// Journal entries, as the JSON of `JournalPage` in types.ts.
     ///
     /// # Errors
-    /// [`Refusal::Invalid`] for a query [`JournalQuery::new`] refuses.
-    pub(super) async fn read_journal(
-        &self,
-        ticket: &str,
-        lines: u32,
-        unit: &str,
-        priority: i32,
-        after: &str,
-    ) -> Result<String, Refusal> {
+    /// [`Refusal::Invalid`] for a query [`JournalQuery`] refuses.
+    pub(super) async fn read_journal(&self, ticket: &str, a: &JournalArgs) -> Result<String, Refusal> {
         self.admit(ticket, Action::ReadJournal)?;
-        let query = JournalQuery::new(lines, unit, priority, after).map_err(|e| Refusal::Invalid(e.to_string()))?;
+        let query = JournalQuery::new(a.lines, &a.unit, a.priority, &a.after)
+            .and_then(|q| q.scoped(a.kernel, a.hours))
+            .map_err(|e| Refusal::Invalid(e.to_string()))?;
         let _slot = self.slot()?;
         let page = self.journal.read(&query).await.map_err(|e| Refusal::Unavailable(e.to_string()))?;
         json(&page)

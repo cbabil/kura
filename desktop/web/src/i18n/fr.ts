@@ -4,6 +4,7 @@ import type { Messages } from './en'
 import { apps } from './fr.apps'
 import { catalog } from './fr.catalog'
 import { files } from './fr.files'
+import { health } from './fr.health'
 import { settings } from './fr.settings'
 
 export const fr: Messages = {
@@ -172,6 +173,7 @@ export const fr: Messages = {
   ...apps,
   ...catalog,
   ...files,
+  ...health,
   ...settings,
 
   'unit.b': 'o',

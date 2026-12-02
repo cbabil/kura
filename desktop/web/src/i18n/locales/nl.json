@@ -410,5 +410,22 @@
   "unit.mb": "MB",
   "unit.gb": "GB",
   "unit.tb": "TB",
-  "unit.pb": "PB"
+  "unit.pb": "PB",
+  "activity.view.Health": "Gezondheid",
+  "activity.col.restarts": "Herstarts",
+  "health.col.reading": "Meting",
+  "health.col.value": "Waarde",
+  "health.col.verdict": "Oordeel",
+  "health.verdict.fine": "Goed",
+  "health.verdict.watch": "In de gaten houden",
+  "health.verdict.act": "Ingrijpen",
+  "health.services.value": "{active} van {total} actief",
+  "health.services.failed": "Mislukt: {names}",
+  "health.none": "Geen",
+  "health.storage": "Opslag · {mount}",
+  "health.drive": "Schijf · {name}",
+  "health.kernel": "Kernelfouten, laatste 24 uur",
+  "health.adminOnly": "Voor beheerders",
+  "health.loading": "Lezen…",
+  "health.unavailable": "Niet beschikbaar"
 }

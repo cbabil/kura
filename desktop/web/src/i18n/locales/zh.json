@@ -410,5 +410,22 @@
   "unit.mb": "MB",
   "unit.gb": "GB",
   "unit.tb": "TB",
-  "unit.pb": "PB"
+  "unit.pb": "PB",
+  "activity.view.Health": "健康",
+  "activity.col.restarts": "重启次数",
+  "health.col.reading": "读数",
+  "health.col.value": "数值",
+  "health.col.verdict": "结论",
+  "health.verdict.fine": "良好",
+  "health.verdict.watch": "留意",
+  "health.verdict.act": "需处理",
+  "health.services.value": "{total} 个中有 {active} 个在运行",
+  "health.services.failed": "失败：{names}",
+  "health.none": "无",
+  "health.storage": "存储 · {mount}",
+  "health.drive": "硬盘 · {name}",
+  "health.kernel": "内核错误（最近 24 小时）",
+  "health.adminOnly": "仅限管理员",
+  "health.loading": "正在读取…",
+  "health.unavailable": "不可用"
 }

@@ -418,5 +418,22 @@
   "unit.mb": "MB",
   "unit.gb": "GB",
   "unit.tb": "TB",
-  "unit.pb": "PB"
+  "unit.pb": "PB",
+  "activity.view.Health": "Stan",
+  "activity.col.restarts": "Restarty",
+  "health.col.reading": "Odczyt",
+  "health.col.value": "Wartość",
+  "health.col.verdict": "Ocena",
+  "health.verdict.fine": "Dobrze",
+  "health.verdict.watch": "Obserwuj",
+  "health.verdict.act": "Działaj",
+  "health.services.value": "Działa {active} z {total}",
+  "health.services.failed": "Awaria: {names}",
+  "health.none": "Brak",
+  "health.storage": "Pamięć masowa · {mount}",
+  "health.drive": "Dysk · {name}",
+  "health.kernel": "Błędy jądra, ostatnie 24 godziny",
+  "health.adminOnly": "Dla administratorów",
+  "health.loading": "Odczytywanie…",
+  "health.unavailable": "Niedostępne"
 }

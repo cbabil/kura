@@ -34,6 +34,7 @@ describe('ActivityMonitor', () => {
     ['Network', 'Download'],
     ['Storage', '/var/lib/docker'],
     ['Services', 'docker'],
+    ['Health', 'Verdict'],
     ['Sensors', 'coretemp Package id 0'],
   ])('shows the %s view', async (view, text) => {
     show(view)

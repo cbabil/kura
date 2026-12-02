@@ -12,15 +12,17 @@ import { useStats, useSystem } from '../../shell/DesktopData'
 import { WindowToolbar } from '../../shell/WindowToolbar'
 import type { AppProps } from '../types'
 import { Sidebar, ViewBody } from '../parts'
+import { HealthView } from './Health'
 import { SensorsView } from './Sensors'
 import { CpuView, MemoryView, NetworkView, ServicesView, StorageView, SummaryView, type ViewProps } from './views'
 
-export const ACTIVITY_VIEWS = ['Summary', 'CPU', 'Memory', 'Storage', 'Network', 'Sensors', 'Services'] as const
+export const ACTIVITY_VIEWS = ['Summary', 'Health', 'CPU', 'Memory', 'Storage', 'Network', 'Sensors', 'Services'] as const
 export type ActivityView = (typeof ACTIVITY_VIEWS)[number]
 
 /** Each section's label in the catalogue. */
 export const VIEW_LABELS: Record<ActivityView, MessageKey> = {
   Summary: 'activity.view.Summary',
+  Health: 'activity.view.Health',
   CPU: 'activity.view.CPU',
   Memory: 'activity.view.Memory',
   Storage: 'activity.view.Storage',
@@ -31,6 +33,7 @@ export const VIEW_LABELS: Record<ActivityView, MessageKey> = {
 
 const VIEWS: Record<ActivityView, { glyph: GlyphName; Component: (p: ViewProps) => React.ReactNode; live: boolean }> = {
   Summary: { glyph: 'pulse', Component: SummaryView, live: true },
+  Health: { glyph: 'health', Component: HealthView, live: false },
   CPU: { glyph: 'cpu', Component: CpuView, live: true },
   Memory: { glyph: 'memory', Component: MemoryView, live: true },
   Storage: { glyph: 'disk', Component: StorageView, live: true },
@@ -54,7 +57,7 @@ export function RangeSwitch({ range, onRange }: { range: Range; onRange(r: Range
 
 const isView = (v: string): v is ActivityView => v in VIEWS
 
-function ActivityMonitorBody({ view: requested, setView, compact }: AppProps) {
+function ActivityMonitorBody({ view: requested, setView, compact, minimized }: AppProps) {
   const { t } = useI18n()
   const stats = useStats()
   const system = useSystem()
@@ -71,7 +74,7 @@ function ActivityMonitorBody({ view: requested, setView, compact }: AppProps) {
       {waiting ? (
         <ViewBody><Box sx={{ color: 'text.secondary' }}>{t('activity.waiting')}</Box></ViewBody>
       ) : (
-        <Component stats={stats} system={system} range={range} />
+        <Component stats={stats} system={system} range={range} minimized={minimized} />
       )}
     </Box>
   )

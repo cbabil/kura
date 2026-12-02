@@ -410,5 +410,22 @@
   "unit.mb": "MB",
   "unit.gb": "GB",
   "unit.tb": "TB",
-  "unit.pb": "PB"
+  "unit.pb": "PB",
+  "activity.view.Health": "상태 점검",
+  "activity.col.restarts": "재시작 횟수",
+  "health.col.reading": "항목",
+  "health.col.value": "값",
+  "health.col.verdict": "판정",
+  "health.verdict.fine": "양호",
+  "health.verdict.watch": "주의",
+  "health.verdict.act": "조치 필요",
+  "health.services.value": "{total}개 중 {active}개 실행 중",
+  "health.services.failed": "실패: {names}",
+  "health.none": "없음",
+  "health.storage": "저장소 · {mount}",
+  "health.drive": "드라이브 · {name}",
+  "health.kernel": "커널 오류, 최근 24시간",
+  "health.adminOnly": "관리자 전용",
+  "health.loading": "읽는 중…",
+  "health.unavailable": "사용할 수 없음"
 }

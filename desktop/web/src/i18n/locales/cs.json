@@ -414,5 +414,22 @@
   "unit.mb": "MB",
   "unit.gb": "GB",
   "unit.tb": "TB",
-  "unit.pb": "PB"
+  "unit.pb": "PB",
+  "activity.view.Health": "Stav",
+  "activity.col.restarts": "Restarty",
+  "health.col.reading": "Údaj",
+  "health.col.value": "Hodnota",
+  "health.col.verdict": "Verdikt",
+  "health.verdict.fine": "V pořádku",
+  "health.verdict.watch": "Sledovat",
+  "health.verdict.act": "Jednat",
+  "health.services.value": "Běží {active} z {total}",
+  "health.services.failed": "Selhalo: {names}",
+  "health.none": "Žádné",
+  "health.storage": "Úložiště · {mount}",
+  "health.drive": "Disk · {name}",
+  "health.kernel": "Chyby jádra, posledních 24 hodin",
+  "health.adminOnly": "Pro správce",
+  "health.loading": "Načítání…",
+  "health.unavailable": "Není k dispozici"
 }

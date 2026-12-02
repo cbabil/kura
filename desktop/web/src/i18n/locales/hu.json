@@ -410,5 +410,22 @@
   "unit.mb": "MB",
   "unit.gb": "GB",
   "unit.tb": "TB",
-  "unit.pb": "PB"
+  "unit.pb": "PB",
+  "activity.view.Health": "Állapot",
+  "activity.col.restarts": "Újraindítások",
+  "health.col.reading": "Mérés",
+  "health.col.value": "Érték",
+  "health.col.verdict": "Ítélet",
+  "health.verdict.fine": "Rendben",
+  "health.verdict.watch": "Figyelendő",
+  "health.verdict.act": "Teendő",
+  "health.services.value": "{active} / {total} fut",
+  "health.services.failed": "Meghiúsult: {names}",
+  "health.none": "Nincs",
+  "health.storage": "Tárhely · {mount}",
+  "health.drive": "Meghajtó · {name}",
+  "health.kernel": "Kernelhibák, elmúlt 24 óra",
+  "health.adminOnly": "Rendszergazdáknak",
+  "health.loading": "Olvasás…",
+  "health.unavailable": "Nem érhető el"
 }

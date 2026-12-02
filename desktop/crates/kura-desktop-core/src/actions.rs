@@ -154,6 +154,18 @@ pub struct JournalArgs {
     pub priority: i32,
     /// "" or the cursor of the last entry already shown.
     pub after: String,
+    /// Only the kernel's own messages. Left out when false, as `hours` is
+    /// when 0, so a helper from before these two still takes the request
+    /// while an update replaces both programs.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub kernel: bool,
+    /// Only the last this many hours; 0 for no window.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub hours: u32,
+}
+
+fn is_zero(hours: &u32) -> bool {
+    *hours == 0
 }
 
 /// What an update job does.

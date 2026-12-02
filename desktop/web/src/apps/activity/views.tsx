@@ -16,6 +16,8 @@ export interface ViewProps {
   stats: Stats
   system: SystemInfo | null
   range: Range
+  /** The window is minimised: a view that asks the server stops asking. */
+  minimized: boolean
 }
 
 const cpu = (s: Sample) => s.cpu
@@ -164,6 +166,7 @@ function unitColumns({ t, format }: I18n): Column<Unit>[] {
     { label: t('activity.col.service'), cell: (u) => <><Dot color={UNIT_COLORS[u.state] ?? colors.info} />{unitName(u.name)}</> },
     { label: t('activity.col.state'), cell: (u) => t(STATE_LABELS[u.state]) },
     { label: t('activity.col.for'), cell: (u) => format.since(u.since) },
+    { label: t('activity.col.restarts'), numeric: true, cell: (u) => u.restarts ?? '—' },
     { label: t('activity.col.memory'), numeric: true, cell: (u) => format.bytes(u.mem) },
   ]
 }

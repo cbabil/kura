@@ -10,7 +10,7 @@ impl UnitSource for Broken {
 }
 
 fn units() -> Arc<dyn UnitSource> {
-    Arc::new(StaticUnits(vec![Unit::from_systemd("ssh.service".into(), "active", Some(1), None)]))
+    Arc::new(StaticUnits(vec![Unit::from_systemd("ssh.service".into(), "active", Some(1), None, Some(0))]))
 }
 
 fn json(text: &str) -> serde_json::Value {

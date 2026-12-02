@@ -8,6 +8,7 @@
 import { apps } from './en.apps'
 import { catalog } from './en.catalog'
 import { files } from './en.files'
+import { health } from './en.health'
 import { settings } from './en.settings'
 
 export const en = {
@@ -186,6 +187,7 @@ export const en = {
   ...apps,
   ...catalog,
   ...files,
+  ...health,
   ...settings,
 
   // Size units, smallest first (binary multiples)

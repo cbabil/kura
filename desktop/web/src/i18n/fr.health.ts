@@ -1,0 +1,20 @@
+/** Activity Monitor's Health view (ADR-040) in French; part of fr.ts. */
+export const health = {
+  'activity.view.Health': 'Santé',
+  'activity.col.restarts': 'Redémarrages',
+  'health.col.reading': 'Mesure',
+  'health.col.value': 'Valeur',
+  'health.col.verdict': 'Verdict',
+  'health.verdict.fine': 'Bon',
+  'health.verdict.watch': 'À surveiller',
+  'health.verdict.act': 'Agir',
+  'health.services.value': '{active} sur {total} en marche',
+  'health.services.failed': 'En échec : {names}',
+  'health.none': 'Aucun',
+  'health.storage': 'Stockage · {mount}',
+  'health.drive': 'Disque · {name}',
+  'health.kernel': 'Erreurs du noyau, dernières 24 heures',
+  'health.adminOnly': 'Réservé aux administrateurs',
+  'health.loading': 'Lecture…',
+  'health.unavailable': 'Indisponible',
+}

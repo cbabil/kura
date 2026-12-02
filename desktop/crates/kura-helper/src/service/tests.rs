@@ -1,6 +1,7 @@
 use std::io::{Read, Write};
 use std::sync::atomic::Ordering;
 
+use kura_desktop_core::actions::JournalArgs;
 use kura_desktop_core::containers::ContainerAction;
 
 use super::*;
@@ -21,6 +22,11 @@ pub(crate) struct Rig {
     pub browsers: Arc<FakeBrowsers>,
     pub drives: Arc<FakeDrives>,
     pub dir: tempfile::TempDir,
+}
+
+/// A journal request without the kernel filter or a window.
+pub(crate) fn journal_args(lines: u32, unit: &str, priority: i32, after: &str) -> JournalArgs {
+    JournalArgs { lines, unit: unit.into(), priority, after: after.into(), kernel: false, hours: 0 }
 }
 
 pub(crate) fn rig() -> Rig {
@@ -103,7 +109,7 @@ async fn a_flood_of_requests_is_refused_as_busy() {
     assert_eq!(rig.service.list_containers(&anna).await, Err(Refusal::Busy));
     assert_eq!(rig.service.container_action(&anna, CONTAINER, ContainerAction::Stop).await, Err(Refusal::Busy));
     assert_eq!(rig.service.container_logs(&anna, CONTAINER, 5).await, Err(Refusal::Busy));
-    assert_eq!(rig.service.read_journal(&anna, 5, "", -1, "").await, Err(Refusal::Busy));
+    assert_eq!(rig.service.read_journal(&anna, &journal_args(5, "", -1, "")).await, Err(Refusal::Busy));
     drop(held);
     assert!(rig.service.list_containers(&anna).await.is_ok());
 }

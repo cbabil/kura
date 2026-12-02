@@ -410,5 +410,22 @@
   "unit.mb": "MB",
   "unit.gb": "GB",
   "unit.tb": "TB",
-  "unit.pb": "PB"
+  "unit.pb": "PB",
+  "activity.view.Health": "স্বাস্থ্য",
+  "activity.col.restarts": "রিস্টার্ট",
+  "health.col.reading": "পরিমাপ",
+  "health.col.value": "মান",
+  "health.col.verdict": "রায়",
+  "health.verdict.fine": "ভালো",
+  "health.verdict.watch": "নজর রাখুন",
+  "health.verdict.act": "ব্যবস্থা নিন",
+  "health.services.value": "{total}টির মধ্যে {active}টি চলছে",
+  "health.services.failed": "ব্যর্থ: {names}",
+  "health.none": "কিছু নেই",
+  "health.storage": "স্টোরেজ · {mount}",
+  "health.drive": "ড্রাইভ · {name}",
+  "health.kernel": "কার্নেল ত্রুটি, গত ২৪ ঘণ্টা",
+  "health.adminOnly": "অ্যাডমিনিস্ট্রেটরদের জন্য",
+  "health.loading": "পড়া হচ্ছে…",
+  "health.unavailable": "উপলব্ধ নয়"
 }

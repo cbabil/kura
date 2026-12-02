@@ -60,6 +60,10 @@ export interface JournalFilter {
   priority?: number
   /** Only entries after this cursor. */
   after?: string
+  /** Only the kernel's own messages. */
+  kernel?: boolean
+  /** Only the last this many hours (at most 168). */
+  hours?: number
 }
 
 /** Why the server refused a request (its `error` field), or 'network' when it did not answer. */

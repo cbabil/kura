@@ -7,7 +7,7 @@ import { Meter } from './activity/Charts'
 import { Card, MONO, SectionTitle } from './parts'
 
 /** Above this part of a volume in use, its bar turns red. */
-const NEARLY_FULL = 0.9
+export const NEARLY_FULL = 0.9
 
 export function Volumes({ disks }: { disks: DiskUsage[] }) {
   const { t, format } = useI18n()

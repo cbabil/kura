@@ -414,5 +414,22 @@
   "unit.mb": "MB",
   "unit.gb": "GB",
   "unit.tb": "TB",
-  "unit.pb": "PB"
+  "unit.pb": "PB",
+  "activity.view.Health": "תקינות",
+  "activity.col.restarts": "הפעלות מחדש",
+  "health.col.reading": "מדידה",
+  "health.col.value": "ערך",
+  "health.col.verdict": "הערכה",
+  "health.verdict.fine": "תקין",
+  "health.verdict.watch": "למעקב",
+  "health.verdict.act": "לטיפול",
+  "health.services.value": "{active} מתוך {total} פועלים",
+  "health.services.failed": "נכשלו: {names}",
+  "health.none": "אין",
+  "health.storage": "אחסון · {mount}",
+  "health.drive": "כונן · {name}",
+  "health.kernel": "שגיאות ליבה, 24 השעות האחרונות",
+  "health.adminOnly": "למנהלים",
+  "health.loading": "קורא…",
+  "health.unavailable": "לא זמין"
 }

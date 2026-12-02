@@ -410,5 +410,22 @@
   "unit.mb": "MB",
   "unit.gb": "GB",
   "unit.tb": "TB",
-  "unit.pb": "PB"
+  "unit.pb": "PB",
+  "activity.view.Health": "健康",
+  "activity.col.restarts": "重新啟動次數",
+  "health.col.reading": "讀數",
+  "health.col.value": "數值",
+  "health.col.verdict": "結論",
+  "health.verdict.fine": "良好",
+  "health.verdict.watch": "留意",
+  "health.verdict.act": "需處理",
+  "health.services.value": "{total} 個中有 {active} 個在執行",
+  "health.services.failed": "失敗：{names}",
+  "health.none": "無",
+  "health.storage": "儲存空間 · {mount}",
+  "health.drive": "硬碟 · {name}",
+  "health.kernel": "核心錯誤（最近 24 小時）",
+  "health.adminOnly": "僅限管理員",
+  "health.loading": "正在讀取…",
+  "health.unavailable": "無法使用"
 }

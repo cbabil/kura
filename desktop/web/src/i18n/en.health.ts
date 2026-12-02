@@ -1,0 +1,20 @@
+/** English strings of Activity Monitor's Health view (ADR-040); part of en.ts, the source catalogue. */
+export const health = {
+  'activity.view.Health': 'Health',
+  'activity.col.restarts': 'Restarts',
+  'health.col.reading': 'Reading',
+  'health.col.value': 'Value',
+  'health.col.verdict': 'Verdict',
+  'health.verdict.fine': 'Fine',
+  'health.verdict.watch': 'Watch',
+  'health.verdict.act': 'Act',
+  'health.services.value': '{active} of {total} running',
+  'health.services.failed': 'Failed: {names}',
+  'health.none': 'None',
+  'health.storage': 'Storage · {mount}',
+  'health.drive': 'Drive · {name}',
+  'health.kernel': 'Kernel errors, last 24 hours',
+  'health.adminOnly': 'For administrators',
+  'health.loading': 'Reading…',
+  'health.unavailable': 'Not available',
+} as const

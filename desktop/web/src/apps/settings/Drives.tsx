@@ -9,6 +9,7 @@ import type { Drive, DriveAttention } from '../../api'
 import { useI18n, type I18n, type MessageKey } from '../../i18n'
 import { useApi } from '../../shell/DesktopData'
 import { colors } from '../../theme'
+import { driveLevel, type DriveLevel } from '../driveLevel'
 import { Card, Dot, MONO, SectionTitle } from '../parts'
 import { useAwake, usePolled } from '../usePolled'
 
@@ -24,12 +25,12 @@ const REASONS: Record<DriveAttention, MessageKey> = {
 
 const SECONDARY = { color: 'text.secondary', fontSize: 12.5 } as const
 
+const LEVEL_COLORS: Record<DriveLevel, string> = { act: colors.error, watch: colors.warning, fine: colors.success, unknown: 'text.disabled' }
+
 /** The drive's own check in words, and the colour of its dot. */
 function verdict(d: Drive): { label: MessageKey; color: string } {
   const label = d.passed === null ? 'settings.drives.unknown' : d.passed ? 'settings.drives.passed' : 'settings.drives.failed'
-  if (d.attention.includes('failed') || d.passed === false) return { label, color: colors.error }
-  if (d.attention.length > 0) return { label, color: colors.warning }
-  return { label, color: d.passed === null ? 'text.disabled' : colors.success }
+  return { label, color: LEVEL_COLORS[driveLevel(d)] }
 }
 
 /** The six figures, each "—" when the drive does not report it. */

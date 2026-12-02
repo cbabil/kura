@@ -61,13 +61,13 @@ function history(now: number, count: number, stepMs: number): Sample[] {
 const MB = 1024 ** 2
 const BOOT = Date.now() - 3 * 86400e3
 const units: Unit[] = [
-  { name: 'docker.service', state: 'active', mem: 96 * MB, since: BOOT },
-  { name: 'kura-desktopd.service', state: 'active', mem: 28 * MB, since: BOOT },
-  { name: 'kura-helper.service', state: 'active', mem: 9 * MB, since: BOOT },
-  { name: 'ssh.service', state: 'active', mem: 6 * MB, since: BOOT },
-  { name: 'NetworkManager.service', state: 'active', mem: 14 * MB, since: BOOT },
-  { name: 'unattended-upgrades.service', state: 'active', mem: 21 * MB, since: Date.now() - 86400e3 },
-  { name: 'kura-issue.service', state: 'inactive', mem: null, since: Date.now() - 60e3 },
+  { name: 'docker.service', state: 'active', mem: 96 * MB, since: BOOT, restarts: 0 },
+  { name: 'kura-desktopd.service', state: 'active', mem: 28 * MB, since: BOOT, restarts: 0 },
+  { name: 'kura-helper.service', state: 'active', mem: 9 * MB, since: BOOT, restarts: 0 },
+  { name: 'ssh.service', state: 'active', mem: 6 * MB, since: BOOT, restarts: 0 },
+  { name: 'NetworkManager.service', state: 'active', mem: 14 * MB, since: BOOT, restarts: 0 },
+  { name: 'unattended-upgrades.service', state: 'active', mem: 21 * MB, since: Date.now() - 86400e3, restarts: 2 },
+  { name: 'kura-issue.service', state: 'inactive', mem: null, since: Date.now() - 60e3, restarts: 0 },
 ]
 
 /** The sensors of a small PC: the chip's name, then the sensor's where it has one. */

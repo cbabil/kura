@@ -410,5 +410,22 @@
   "unit.mb": "MB",
   "unit.gb": "GB",
   "unit.tb": "TB",
-  "unit.pb": "PB"
+  "unit.pb": "PB",
+  "activity.view.Health": "健全性",
+  "activity.col.restarts": "再起動回数",
+  "health.col.reading": "項目",
+  "health.col.value": "値",
+  "health.col.verdict": "判定",
+  "health.verdict.fine": "良好",
+  "health.verdict.watch": "要注意",
+  "health.verdict.act": "要対応",
+  "health.services.value": "{total} 件中 {active} 件が実行中",
+  "health.services.failed": "失敗: {names}",
+  "health.none": "なし",
+  "health.storage": "ストレージ · {mount}",
+  "health.drive": "ドライブ · {name}",
+  "health.kernel": "カーネルエラー (過去 24 時間)",
+  "health.adminOnly": "管理者向け",
+  "health.loading": "読み取り中…",
+  "health.unavailable": "利用できません"
 }

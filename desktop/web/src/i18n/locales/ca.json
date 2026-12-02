@@ -410,5 +410,22 @@
   "unit.mb": "MB",
   "unit.gb": "GB",
   "unit.tb": "TB",
-  "unit.pb": "PB"
+  "unit.pb": "PB",
+  "activity.view.Health": "Salut",
+  "activity.col.restarts": "Reinicis",
+  "health.col.reading": "Lectura",
+  "health.col.value": "Valor",
+  "health.col.verdict": "Veredicte",
+  "health.verdict.fine": "Bé",
+  "health.verdict.watch": "Vigilar",
+  "health.verdict.act": "Actuar",
+  "health.services.value": "{active} de {total} en marxa",
+  "health.services.failed": "Amb error: {names}",
+  "health.none": "Cap",
+  "health.storage": "Emmagatzematge · {mount}",
+  "health.drive": "Unitat · {name}",
+  "health.kernel": "Errors del nucli, últimes 24 hores",
+  "health.adminOnly": "Per a administradors",
+  "health.loading": "S’està llegint…",
+  "health.unavailable": "No disponible"
 }

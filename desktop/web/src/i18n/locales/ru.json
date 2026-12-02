@@ -418,5 +418,22 @@
   "unit.mb": "МБ",
   "unit.gb": "ГБ",
   "unit.tb": "ТБ",
-  "unit.pb": "ПБ"
+  "unit.pb": "ПБ",
+  "activity.view.Health": "Состояние",
+  "activity.col.restarts": "Перезапуски",
+  "health.col.reading": "Показатель",
+  "health.col.value": "Значение",
+  "health.col.verdict": "Оценка",
+  "health.verdict.fine": "В порядке",
+  "health.verdict.watch": "Наблюдать",
+  "health.verdict.act": "Действовать",
+  "health.services.value": "Работает {active} из {total}",
+  "health.services.failed": "Сбой: {names}",
+  "health.none": "Нет",
+  "health.storage": "Хранилище · {mount}",
+  "health.drive": "Диск · {name}",
+  "health.kernel": "Ошибки ядра за последние 24 часа",
+  "health.adminOnly": "Для администраторов",
+  "health.loading": "Чтение…",
+  "health.unavailable": "Недоступно"
 }
