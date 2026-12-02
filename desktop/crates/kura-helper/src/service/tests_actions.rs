@@ -1,8 +1,9 @@
 use std::sync::atomic::Ordering;
 
+use kura_desktop_core::actions::JournalArgs;
 use kura_desktop_core::containers::ContainerAction;
 
-use super::tests::rig;
+use super::tests::{journal_args, rig};
 use crate::fakes::CONTAINER;
 use crate::refusal::Refusal;
 
@@ -140,17 +141,25 @@ async fn containers_for_everyone_to_see_and_administrators_to_run() {
 async fn the_journal_is_for_administrators() {
     let rig = rig();
     let (anna, bob) = (rig.sign_in("anna").await, rig.sign_in("bob").await);
-    assert_eq!(rig.service.read_journal(&bob, 10, "", -1, "").await, Err(Refusal::Admin));
-    let page = rig.service.read_journal(&anna, 10, "ssh.service", 3, "").await.unwrap();
+    assert_eq!(rig.service.read_journal(&bob, &journal_args(10, "", -1, "")).await, Err(Refusal::Admin));
+    let page = rig.service.read_journal(&anna, &journal_args(10, "ssh.service", 3, "")).await.unwrap();
     assert!(page.contains(r#""cursor":"s=1""#) && page.contains("--unit=ssh.service --priority=3"), "{page}");
     for (lines, unit, priority, after) in
         [(0, "", -1, ""), (10, "--root=/", -1, ""), (10, "", 9, ""), (10, "", -1, "-x")]
     {
-        let got = rig.service.read_journal(&anna, lines, unit, priority, after).await;
+        let got = rig.service.read_journal(&anna, &journal_args(lines, unit, priority, after)).await;
         assert!(matches!(got, Err(Refusal::Invalid(_))), "{lines} {unit} {priority} {after}");
     }
+    let kernel = JournalArgs { kernel: true, hours: 24, ..journal_args(10, "", 3, "") };
+    let page = rig.service.read_journal(&anna, &kernel).await.unwrap();
+    assert!(page.contains("--priority=3 --since=-24h _TRANSPORT=kernel"), "{page}");
+    let week_and_more = JournalArgs { hours: 169, ..journal_args(10, "", -1, "") };
+    assert!(matches!(rig.service.read_journal(&anna, &week_and_more).await, Err(Refusal::Invalid(_))));
     rig.journal.down.store(true, Ordering::Relaxed);
-    assert!(matches!(rig.service.read_journal(&anna, 10, "", -1, "").await, Err(Refusal::Unavailable(_))));
+    assert!(matches!(
+        rig.service.read_journal(&anna, &journal_args(10, "", -1, "")).await,
+        Err(Refusal::Unavailable(_))
+    ));
 }
 
 #[tokio::test]

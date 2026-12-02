@@ -52,6 +52,12 @@ const entries: { index: number; entry: JournalEntry }[] = JOURNAL.map(([unit, id
   entry: { t: NOW - (JOURNAL.length - i - 1) * 90e3, priority, unit, ident, pid: 601 + i, message },
 }))
 
+/** What the kernel said in the last day: one error, so Health has something to show. */
+const KERNEL: JournalEntry[] = [
+  { t: NOW - 3 * 3600e3, priority: 6, unit: '', ident: 'kernel', pid: null, message: 'usb 1-2: new high-speed USB device number 5 using xhci_hcd' },
+  { t: NOW - 2 * 3600e3, priority: 3, unit: '', ident: 'kernel', pid: null, message: 'usb 1-2: device descriptor read/64, error -71' },
+]
+
 function logs(name: string, lines: number): LogLine[] {
   const count = Math.min(lines, 40)
   return Array.from({ length: count }, (_, i) => {
@@ -120,8 +126,9 @@ export function createMockApps(currentUser: () => User | null, host: string): Ap
       admin()
       return logs(find(id).name, lines)
     },
-    async journal({ lines = 200, unit, priority, after }) {
+    async journal({ lines = 200, unit, priority, after, kernel }) {
       admin()
+      if (kernel) return { entries: KERNEL.filter((e) => priority === undefined || e.priority <= priority).slice(-lines), cursor: null }
       const from = Number(after?.split('i=')[1] ?? 0)
       const matching = entries
         .filter(({ index, entry }) => index > from && (!unit || entry.unit === unit) && (priority === undefined || entry.priority <= priority))

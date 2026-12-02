@@ -422,5 +422,22 @@
   "unit.mb": "MB",
   "unit.gb": "GB",
   "unit.tb": "TB",
-  "unit.pb": "PB"
+  "unit.pb": "PB",
+  "activity.view.Health": "Sláinte",
+  "activity.col.restarts": "Atosuithe",
+  "health.col.reading": "Léamh",
+  "health.col.value": "Luach",
+  "health.col.verdict": "Breithiúnas",
+  "health.verdict.fine": "Go maith",
+  "health.verdict.watch": "Faire",
+  "health.verdict.act": "Gníomhaigh",
+  "health.services.value": "{active} as {total} ar siúl",
+  "health.services.failed": "Theip ar: {names}",
+  "health.none": "Ceann ar bith",
+  "health.storage": "Stóras · {mount}",
+  "health.drive": "Tiomántán · {name}",
+  "health.kernel": "Earráidí eithne, an 24 uair an chloig seo caite",
+  "health.adminOnly": "Do riarthóirí",
+  "health.loading": "Á léamh…",
+  "health.unavailable": "Níl sé ar fáil"
 }

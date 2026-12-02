@@ -29,6 +29,30 @@ fn builds_journalctl_arguments() {
 }
 
 #[test]
+fn the_kernel_log_and_a_window_in_hours_are_arguments_too() {
+    let q = query(5, "", 3, "").unwrap().scoped(true, 24).unwrap();
+    assert!(q.kernel());
+    assert_eq!(
+        q.to_args(),
+        [
+            "--output=json",
+            "--all",
+            "--no-pager",
+            "--quiet",
+            "--lines=5",
+            "--priority=3",
+            "--since=-24h",
+            "_TRANSPORT=kernel"
+        ]
+    );
+    let q = query(5, "", -1, "").unwrap().scoped(false, 0).unwrap();
+    assert!(!q.kernel());
+    assert_eq!(q.to_args(), query(5, "", -1, "").unwrap().to_args());
+    assert!(query(5, "", -1, "").unwrap().scoped(false, MAX_HOURS).is_ok());
+    assert_eq!(query(5, "", -1, "").unwrap().scoped(true, MAX_HOURS + 1), Err(QueryError::Hours));
+}
+
+#[test]
 fn refuses_anything_that_is_not_a_plain_filter() {
     let long_unit = format!("{}.service", "a".repeat(250));
     let bad = [

@@ -69,7 +69,14 @@ async fn every_action_reaches_the_helper_and_refusals_come_back_typed() {
     let (helper, _server, _dir) = peer().await;
     let anna = helper.authenticate("anna", "pw").await.unwrap().1;
     let bob = helper.authenticate("bob", "pw").await.unwrap().1;
-    let journal = JournalArgs { lines: 5, unit: "ssh.service".into(), priority: 3, after: String::new() };
+    let journal = JournalArgs {
+        lines: 5,
+        unit: "ssh.service".into(),
+        priority: 3,
+        after: String::new(),
+        kernel: false,
+        hours: 0,
+    };
     let control = |id: &str| ContainerArgs { id: id.into(), action: ContainerAction::Stop };
     let logs = |id: &str| LogsArgs { id: id.into(), lines: 7 };
 

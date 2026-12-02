@@ -26,6 +26,8 @@ async fn administrators_read_and_filter_the_journal() {
     assert_eq!(count(&journal(&app, &cookie, "?priority=4").await.1), Some(2));
     assert_eq!(count(&journal(&app, &cookie, "?unit=ssh.service&priority=3").await.1), Some(1));
     assert_eq!(count(&journal(&app, &cookie, "?lines=3").await.1), Some(3));
+    assert_eq!(count(&journal(&app, &cookie, "?hours=24").await.1), Some(8));
+    assert_eq!(count(&journal(&app, &cookie, "?kernel=true&hours=24&priority=3").await.1), Some(0), "no kernel entry");
     let (_, newer) = journal(&app, &cookie, "?after=s%3Ddev%3Bi%3D6").await;
     assert_eq!((count(&newer), newer["cursor"].as_str()), (Some(2), Some("s=dev;i=8")));
     let (_, none) = journal(&app, &cookie, "?after=s%3Ddev%3Bi%3D8").await;
@@ -42,6 +44,7 @@ async fn the_journal_refuses_others_and_bad_queries() {
         (admin.as_str(), "?lines=5000", 400, "bad_request"),
         (admin.as_str(), "?unit=--file%3D%2Fetc%2Fshadow", 400, "bad_request"),
         (admin.as_str(), "?priority=8", 400, "bad_request"),
+        (admin.as_str(), "?hours=169", 400, "bad_request"),
         (admin.as_str(), "?after=--since", 400, "bad_request"),
         ("__Host-kura=forged", "", 401, "signed_out"),
     ];

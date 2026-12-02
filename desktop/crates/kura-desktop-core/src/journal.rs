@@ -11,6 +11,8 @@ use crate::containers::{clean, cut};
 
 /// The most entries one request may ask for.
 pub const MAX_LINES: u32 = 1000;
+/// The longest window one request may ask for: a week.
+pub const MAX_HOURS: u32 = 168;
 /// The longest message kept, in bytes.
 pub const MAX_MESSAGE_BYTES: usize = 4096;
 
@@ -25,9 +27,12 @@ pub enum QueryError {
     Priority,
     #[error("not a journal cursor")]
     Cursor,
+    #[error("hours must be 0 to 168")]
+    Hours,
 }
 
-/// A checked journal query. Only [`JournalQuery::new`] makes one, so every
+/// A checked journal query. Only [`JournalQuery::new`] makes one and only
+/// [`JournalQuery::scoped`] narrows it, so every
 /// value in [`JournalQuery::to_args`] is a plain filter and never an option.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct JournalQuery {
@@ -35,6 +40,8 @@ pub struct JournalQuery {
     unit: Option<String>,
     priority: Option<u8>,
     after: Option<String>,
+    kernel: bool,
+    hours: Option<u32>,
 }
 
 impl JournalQuery {
@@ -67,7 +74,21 @@ impl JournalQuery {
             unit: Some(unit.to_owned()).filter(|u| !u.is_empty()),
             priority: u8::try_from(priority).ok(),
             after: Some(after.to_owned()).filter(|a| !a.is_empty()),
+            kernel: false,
+            hours: None,
         })
+    }
+
+    /// The same query, kept to the kernel's own messages when `kernel`, and
+    /// to the last `hours` hours unless that is 0.
+    ///
+    /// # Errors
+    /// [`QueryError::Hours`] for a window longer than [`MAX_HOURS`].
+    pub fn scoped(self, kernel: bool, hours: u32) -> Result<Self, QueryError> {
+        if hours > MAX_HOURS {
+            return Err(QueryError::Hours);
+        }
+        Ok(Self { kernel, hours: Some(hours).filter(|h| *h > 0), ..self })
     }
 
     /// How many entries, at most.
@@ -90,6 +111,11 @@ impl JournalQuery {
         self.after.as_deref()
     }
 
+    /// Whether only the kernel's messages are asked for.
+    pub fn kernel(&self) -> bool {
+        self.kernel
+    }
+
     /// The arguments for `journalctl`: the newest `lines` entries that match,
     /// oldest first, as JSON.
     pub fn to_args(&self) -> Vec<String> {
@@ -99,6 +125,10 @@ impl JournalQuery {
         args.extend(self.unit.iter().map(|u| format!("--unit={u}")));
         args.extend(self.priority.iter().map(|p| format!("--priority={p}")));
         args.extend(self.after.iter().map(|a| format!("--after-cursor={a}")));
+        args.extend(self.hours.iter().map(|h| format!("--since=-{h}h")));
+        // A match, not --dmesg: that one is this boot only, and the errors before
+        // a restart are the ones that explain it. Matches come after the options.
+        args.extend(self.kernel.then(|| "_TRANSPORT=kernel".to_owned()));
         args
     }
 }

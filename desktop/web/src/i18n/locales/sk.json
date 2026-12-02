@@ -414,5 +414,22 @@
   "unit.mb": "MB",
   "unit.gb": "GB",
   "unit.tb": "TB",
-  "unit.pb": "PB"
+  "unit.pb": "PB",
+  "activity.view.Health": "Stav",
+  "activity.col.restarts": "Reštarty",
+  "health.col.reading": "Údaj",
+  "health.col.value": "Hodnota",
+  "health.col.verdict": "Verdikt",
+  "health.verdict.fine": "V poriadku",
+  "health.verdict.watch": "Sledovať",
+  "health.verdict.act": "Konať",
+  "health.services.value": "Beží {active} z {total}",
+  "health.services.failed": "Zlyhalo: {names}",
+  "health.none": "Žiadne",
+  "health.storage": "Úložisko · {mount}",
+  "health.drive": "Disk · {name}",
+  "health.kernel": "Chyby jadra, posledných 24 hodín",
+  "health.adminOnly": "Pre správcov",
+  "health.loading": "Načítava sa…",
+  "health.unavailable": "Nie je k dispozícii"
 }

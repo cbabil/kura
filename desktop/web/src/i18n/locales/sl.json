@@ -418,5 +418,22 @@
   "unit.mb": "MB",
   "unit.gb": "GB",
   "unit.tb": "TB",
-  "unit.pb": "PB"
+  "unit.pb": "PB",
+  "activity.view.Health": "Stanje",
+  "activity.col.restarts": "Ponovni zagoni",
+  "health.col.reading": "Meritev",
+  "health.col.value": "Vrednost",
+  "health.col.verdict": "Ocena",
+  "health.verdict.fine": "V redu",
+  "health.verdict.watch": "Spremljaj",
+  "health.verdict.act": "Ukrepaj",
+  "health.services.value": "Teče {active} od {total}",
+  "health.services.failed": "Spodletelo: {names}",
+  "health.none": "Brez",
+  "health.storage": "Shramba · {mount}",
+  "health.drive": "Pogon · {name}",
+  "health.kernel": "Napake jedra, zadnjih 24 ur",
+  "health.adminOnly": "Za skrbnike",
+  "health.loading": "Branje…",
+  "health.unavailable": "Ni na voljo"
 }

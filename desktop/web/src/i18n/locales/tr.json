@@ -410,5 +410,22 @@
   "unit.mb": "MB",
   "unit.gb": "GB",
   "unit.tb": "TB",
-  "unit.pb": "PB"
+  "unit.pb": "PB",
+  "activity.view.Health": "Sağlık",
+  "activity.col.restarts": "Yeniden başlatmalar",
+  "health.col.reading": "Ölçüm",
+  "health.col.value": "Değer",
+  "health.col.verdict": "Karar",
+  "health.verdict.fine": "İyi",
+  "health.verdict.watch": "İzle",
+  "health.verdict.act": "Harekete geç",
+  "health.services.value": "{total} hizmetten {active} çalışıyor",
+  "health.services.failed": "Başarısız: {names}",
+  "health.none": "Yok",
+  "health.storage": "Depolama · {mount}",
+  "health.drive": "Sürücü · {name}",
+  "health.kernel": "Çekirdek hataları, son 24 saat",
+  "health.adminOnly": "Yöneticiler için",
+  "health.loading": "Okunuyor…",
+  "health.unavailable": "Kullanılamıyor"
 }

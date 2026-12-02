@@ -74,8 +74,12 @@ const JOURNAL: [Entry; 8] = [
 pub fn journal(ask: &JournalQuery) -> JournalPage {
     let after: usize = ask.after().and_then(|c| c.strip_prefix("s=dev;i=")).and_then(|i| i.parse().ok()).unwrap_or(0);
     let all = JOURNAL.iter().enumerate().map(|(i, e)| (i + 1, e));
-    let keep = |(i, (unit, _, priority, _)): &(usize, &Entry)| {
-        *i > after && ask.unit().is_none_or(|u| u == *unit) && ask.priority().is_none_or(|p| *priority <= p)
+    // The sample is all within the last hour, so a window in hours keeps it all.
+    let keep = |(i, (unit, ident, priority, _)): &(usize, &Entry)| {
+        *i > after
+            && ask.unit().is_none_or(|u| u == *unit)
+            && ask.priority().is_none_or(|p| *priority <= p)
+            && (!ask.kernel() || *ident == "kernel")
     };
     let mut matching: Vec<_> = all.filter(keep).collect();
     let skip = matching.len().saturating_sub(ask.lines() as usize);

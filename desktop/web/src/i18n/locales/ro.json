@@ -414,5 +414,22 @@
   "unit.mb": "MB",
   "unit.gb": "GB",
   "unit.tb": "TB",
-  "unit.pb": "PB"
+  "unit.pb": "PB",
+  "activity.view.Health": "Sănătate",
+  "activity.col.restarts": "Reporniri",
+  "health.col.reading": "Măsurătoare",
+  "health.col.value": "Valoare",
+  "health.col.verdict": "Verdict",
+  "health.verdict.fine": "Bine",
+  "health.verdict.watch": "De urmărit",
+  "health.verdict.act": "De acționat",
+  "health.services.value": "{active} din {total} rulează",
+  "health.services.failed": "Eșuate: {names}",
+  "health.none": "Niciuna",
+  "health.storage": "Stocare · {mount}",
+  "health.drive": "Unitate · {name}",
+  "health.kernel": "Erori de kernel, ultimele 24 de ore",
+  "health.adminOnly": "Pentru administratori",
+  "health.loading": "Se citește…",
+  "health.unavailable": "Indisponibil"
 }

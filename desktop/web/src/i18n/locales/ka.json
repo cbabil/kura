@@ -410,5 +410,22 @@
   "unit.mb": "მბ",
   "unit.gb": "გბ",
   "unit.tb": "ტბ",
-  "unit.pb": "პბ"
+  "unit.pb": "პბ",
+  "activity.view.Health": "ჯანმრთელობა",
+  "activity.col.restarts": "გადატვირთვები",
+  "health.col.reading": "მაჩვენებელი",
+  "health.col.value": "მნიშვნელობა",
+  "health.col.verdict": "შეფასება",
+  "health.verdict.fine": "კარგია",
+  "health.verdict.watch": "დააკვირდით",
+  "health.verdict.act": "იმოქმედეთ",
+  "health.services.value": "მუშაობს {active} / {total}",
+  "health.services.failed": "ჩაიშალა: {names}",
+  "health.none": "არცერთი",
+  "health.storage": "საცავი · {mount}",
+  "health.drive": "დისკი · {name}",
+  "health.kernel": "ბირთვის შეცდომები, ბოლო 24 საათი",
+  "health.adminOnly": "ადმინისტრატორებისთვის",
+  "health.loading": "იკითხება…",
+  "health.unavailable": "მიუწვდომელია"
 }

@@ -418,5 +418,22 @@
   "unit.mb": "МБ",
   "unit.gb": "ГБ",
   "unit.tb": "ТБ",
-  "unit.pb": "ПБ"
+  "unit.pb": "ПБ",
+  "activity.view.Health": "Стан",
+  "activity.col.restarts": "Перезапуски",
+  "health.col.reading": "Показник",
+  "health.col.value": "Значення",
+  "health.col.verdict": "Оцінка",
+  "health.verdict.fine": "Гаразд",
+  "health.verdict.watch": "Стежити",
+  "health.verdict.act": "Діяти",
+  "health.services.value": "Працює {active} з {total}",
+  "health.services.failed": "Збій: {names}",
+  "health.none": "Немає",
+  "health.storage": "Сховище · {mount}",
+  "health.drive": "Диск · {name}",
+  "health.kernel": "Помилки ядра за останні 24 години",
+  "health.adminOnly": "Для адміністраторів",
+  "health.loading": "Читання…",
+  "health.unavailable": "Недоступно"
 }

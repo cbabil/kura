@@ -81,6 +81,8 @@ export interface Unit {
   mem: number | null
   /** Unix time in ms the unit last entered its state, or null. */
   since: number | null
+  /** Times systemd restarted it since it was loaded; absent or null when not known. */
+  restarts?: number | null
 }
 
 /** A process among the busiest. */

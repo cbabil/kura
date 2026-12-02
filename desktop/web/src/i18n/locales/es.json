@@ -410,5 +410,22 @@
   "unit.mb": "MB",
   "unit.gb": "GB",
   "unit.tb": "TB",
-  "unit.pb": "PB"
+  "unit.pb": "PB",
+  "activity.view.Health": "Salud",
+  "activity.col.restarts": "Reinicios",
+  "health.col.reading": "Lectura",
+  "health.col.value": "Valor",
+  "health.col.verdict": "Veredicto",
+  "health.verdict.fine": "Bien",
+  "health.verdict.watch": "Vigilar",
+  "health.verdict.act": "Actuar",
+  "health.services.value": "{active} de {total} en marcha",
+  "health.services.failed": "Con fallo: {names}",
+  "health.none": "Ninguno",
+  "health.storage": "Almacenamiento · {mount}",
+  "health.drive": "Unidad · {name}",
+  "health.kernel": "Errores del núcleo, últimas 24 horas",
+  "health.adminOnly": "Para administradores",
+  "health.loading": "Leyendo…",
+  "health.unavailable": "No disponible"
 }
