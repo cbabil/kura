@@ -41,6 +41,7 @@ impl Service {
             | Action::ReadSettings
             | Action::ReadCatalog
             | Action::BrowserStop
+            | Action::ReadDrives
                 if !matches!(args, "" | "null") =>
             {
                 Err(Refusal::Invalid("arguments".into()))
@@ -66,10 +67,22 @@ impl Service {
             Action::ReadCatalog => self.read_catalog(ticket).await,
             Action::ChangeApp => self.change_app(ticket, &parse::<AppChange>(args)?).await.map(done),
             Action::BrowserStop => self.stop_browser(ticket).await.map(done),
+            Action::ReadDrives => self.read_drives(ticket).await,
             Action::ChangeOwnPassword => {
                 self.change_own_password(ticket, parse::<OwnPasswordArgs>(args)?).await.map(done)
             }
         }
+    }
+
+    /// Every drive's health (administrators), as the JSON of `Drive[]` in
+    /// driveTypes.ts.
+    ///
+    /// # Errors
+    /// [`Refusal::Unavailable`] when the drives cannot be listed.
+    pub(super) async fn read_drives(&self, ticket: &str) -> Result<String, Refusal> {
+        self.admit(ticket, Action::ReadDrives)?;
+        let _slot = self.slot()?;
+        json(&self.drives.read().await.map_err(|e| Refusal::Unavailable(e.to_string()))?)
     }
 
     /// Every container, as the JSON of `Container[]` in types.ts.

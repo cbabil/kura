@@ -80,5 +80,11 @@ kura_configure() {
         "${PKG_BRAND}-issue.service" || true
     # avahi with Kura's settings, whose drop-in this package brought
     systemctl try-restart avahi-daemon.service || true
+    # smartd, which came as a new dependency and may have failed to start
+    # where there is no drive to watch, under Kura's drop-in (ADR-039);
+    # left alone where the owner switched it off
+    if systemctl is-enabled --quiet smartmontools.service; then
+        systemctl restart smartmontools.service || true
+    fi
     touch "${PKG_ROOT}/run/reboot-required"
 }

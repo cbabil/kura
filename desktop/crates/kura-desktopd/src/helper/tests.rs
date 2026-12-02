@@ -35,6 +35,7 @@ async fn peer() -> (DbusHelper, zbus::Connection, Fixture) {
         system: Arc::<FakeSystem>::default(),
         apps: Arc::<kura_helper::fakes::FakeApps>::default(),
         browsers: Arc::<kura_helper::fakes::FakeBrowsers>::default(),
+        drives: Arc::<kura_helper::fakes::FakeDrives>::default(),
     };
     let service = Arc::new(Service::new(auth, dir.root(), backends));
     let (a, b) = std::os::unix::net::UnixStream::pair().unwrap();

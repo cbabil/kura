@@ -24,6 +24,7 @@ async fn snapshot_then_samples_with_units_every_fifth_tick() {
     let (snap, mut rx) = hub.subscribe();
     let snap = json(&snap);
     assert_eq!(snap["type"], "snapshot");
+    assert_eq!(snap["sensors"], serde_json::json!([]));
     assert_eq!(snap["history"]["1h"].as_array().unwrap().len(), 0);
     assert!(snap["history"]["24h"].is_array());
 
@@ -36,6 +37,9 @@ async fn snapshot_then_samples_with_units_every_fifth_tick() {
     let with_units: Vec<bool> = msgs.iter().map(|m| m.get("units").is_some()).collect();
     assert_eq!(with_units, [true, false, false, false, false, true]);
     assert_eq!(msgs[0]["units"][0]["name"], "ssh.service");
+    let with_sensors: Vec<bool> = msgs.iter().map(|m| m.get("sensors").is_some()).collect();
+    assert_eq!(with_sensors, with_units, "every sensor is read as often as the units");
+    assert_eq!(msgs[0]["sensors"][0], serde_json::json!({"name": "hwmon 1", "tempC": 51.3}));
     assert!(msgs[0]["sample"]["memTotal"].as_u64().unwrap() > 0);
     assert!(msgs[0]["sample"].get("tempC").is_some());
 
@@ -43,6 +47,7 @@ async fn snapshot_then_samples_with_units_every_fifth_tick() {
     let snap = json(&snap);
     assert_eq!(snap["history"]["1h"].as_array().unwrap().len(), 6);
     assert_eq!(snap["units"][0]["state"], "active");
+    assert_eq!(snap["sensors"].as_array().unwrap().len(), 2);
 }
 
 #[tokio::test]

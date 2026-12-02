@@ -11,6 +11,7 @@ async fn main() -> std::process::ExitCode {
     /// The user kura-desktopd runs as: the only caller allowed.
     const CALLER: &str = "kura-desktop";
     use kura_helper::docker::EngineDocker;
+    use kura_helper::drives::Smartctl;
     use kura_helper::journal::Journalctl;
     use kura_helper::machine::systemd::SystemdMachine;
     use kura_helper::system::systemd::SystemdSystem;
@@ -39,6 +40,7 @@ async fn main() -> std::process::ExitCode {
             system: Arc::new(SystemdSystem::new(&conn).await?),
             apps: Arc::new(kura_helper::apps::systemd::SystemdApps::new(&conn).await?),
             browsers: Arc::new(kura_helper::browser::systemd::SystemdBrowsers::new(&conn).await?),
+            drives: Arc::new(Smartctl::default()),
         };
         // No terminal can be open yet: the tickets of an earlier helper are gone.
         backends.shells.sweep().await;

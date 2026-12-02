@@ -9,6 +9,7 @@
 //! - lists, starts, stops and restarts Docker containers, and reads their
 //!   logs;
 //! - reads the system journal;
+//! - reads the drives' health with smartctl;
 //! - says whether a Kura update waits, starts one as a job of its own, and
 //!   restarts or shuts down the machine;
 //! - shows and changes the settings: host name, network, clock, users;
@@ -18,6 +19,7 @@ pub mod apps;
 pub mod authenticate;
 pub mod browser;
 pub mod docker;
+pub mod drives;
 #[cfg(any(test, feature = "fakes"))]
 pub mod fakes;
 pub mod iface;

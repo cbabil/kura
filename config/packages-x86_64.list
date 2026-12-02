@@ -14,6 +14,9 @@ firmware-misc-nonfree
 intel-microcode
 amd64-microcode
 
+# What the machine is: BIOS version, memory modules (ADR-039). A Pi has no DMI.
+dmidecode
+
 # Cloud/VM support
 qemu-guest-agent
 

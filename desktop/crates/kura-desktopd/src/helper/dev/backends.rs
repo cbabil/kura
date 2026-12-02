@@ -6,10 +6,12 @@ use std::sync::Mutex;
 
 use kura_desktop_core::actions::{PowerKind, UpdateKind};
 use kura_desktop_core::containers::{Container, ContainerAction, LogLine};
+use kura_desktop_core::drives::Drive;
 use kura_desktop_core::journal::{JournalPage, JournalQuery};
 use kura_desktop_core::lock;
 use kura_desktop_core::updates::JobState;
 use kura_helper::docker::{Docker, DockerError};
+use kura_helper::drives::{Drives, DrivesError};
 use kura_helper::journal::{Journal, JournalError};
 use kura_helper::machine::Machine;
 use kura_helper::{Fut, Pam, PamVerdict};
@@ -70,6 +72,15 @@ pub struct SampleJournal;
 impl Journal for SampleJournal {
     fn read<'a>(&'a self, query: &'a JournalQuery) -> Fut<'a, Result<JournalPage, JournalError>> {
         Box::pin(async move { Ok(sample::journal(query)) })
+    }
+}
+
+/// Two sample drives: one well, one that needs attention.
+pub struct SampleDrives;
+
+impl Drives for SampleDrives {
+    fn read(&self) -> Fut<'_, Result<Vec<Drive>, DrivesError>> {
+        Box::pin(async { Ok(sample::drives()) })
     }
 }
 

@@ -11,6 +11,7 @@ pub mod browser;
 pub mod budget;
 pub mod catalog;
 pub mod containers;
+pub mod drives;
 pub mod files;
 pub mod journal;
 pub mod prefs;

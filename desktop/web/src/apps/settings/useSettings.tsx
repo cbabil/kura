@@ -17,6 +17,8 @@ const REFRESH_MS = 15_000
 export interface SectionProps {
   settings: Settings
   reload(): void
+  /** The window is minimised: a section that asks the server more holds off. */
+  minimized: boolean
 }
 
 export interface Changer {
@@ -71,7 +73,7 @@ export function adminSection(Section: (p: SectionProps) => ReactNode) {
     const { t } = useI18n()
     const { data, failed, reload } = useSettings(minimized)
     if (!data) return <Notice>{t(failed ? 'settings.unavailable' : 'settings.loading')}</Notice>
-    return <ViewBody><Section settings={data} reload={reload} /></ViewBody>
+    return <ViewBody><Section settings={data} reload={reload} minimized={minimized} /></ViewBody>
   }
   return function AdminSection({ minimized }: { minimized: boolean }) {
     const { t } = useI18n()

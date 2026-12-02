@@ -5,6 +5,7 @@ mod auth;
 mod browser;
 mod catalog;
 mod containers;
+mod drives;
 mod files;
 mod journal;
 mod machine;

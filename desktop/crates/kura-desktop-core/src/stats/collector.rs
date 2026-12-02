@@ -8,6 +8,7 @@ use super::cpu::{self, CpuTicks};
 use super::disks::{self, FsUsage};
 use super::net::{self, NetBytes};
 use super::procs::ProcTracker;
+use super::temp::{Sensor, SensorFile};
 use super::{Proc, Sample, StatsError, mem, round1, temp};
 use crate::accounts::Accounts;
 use crate::root::SysRoot;
@@ -18,7 +19,7 @@ pub struct Collector {
     root: SysRoot,
     fs: Box<dyn FsUsage>,
     accounts: Accounts,
-    sensors: Vec<PathBuf>,
+    sensors: Vec<SensorFile>,
     mounts: Vec<PathBuf>,
     prev: Option<(Instant, CpuTicks, NetBytes)>,
     procs: ProcTracker,
@@ -48,6 +49,11 @@ impl Collector {
             tracing::warn!("volumes will not be listed: {e}");
             Vec::new()
         });
+    }
+
+    /// Every temperature sensor's reading, by name.
+    pub fn sensors(&self) -> Vec<Sensor> {
+        temp::read_all(&self.sensors)
     }
 
     /// Takes one sample at Unix time `t` (ms) and monotonic time `now`.
@@ -97,6 +103,7 @@ mod tests {
         let (first, procs) = c.collect(1_000, t0).unwrap();
         assert_eq!((first.cpu, first.net_rx), (0.0, 0.0));
         assert_eq!(first.temp_c, Some(51.3));
+        assert_eq!(c.sensors().len(), 2);
         assert_eq!(first.disks.len(), 2, "/srv cannot be measured");
         assert!(!procs.is_empty());
         f.write("proc/stat", &crate::stats::fixture::STAT.replacen("cpu  1000 0 500 8000", "cpu  1100 0 500 8300", 1));

@@ -51,3 +51,10 @@ less
 ncurses-term
 # kura.local on the local network (ADR-030)
 avahi-daemon
+
+# Drive health and sensors (ADR-039): smartd watches the drives and Kura
+# Desktop reads them with smartctl; nvme and sensors are for the owner at
+# the terminal
+smartmontools
+nvme-cli
+lm-sensors

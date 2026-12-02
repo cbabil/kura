@@ -24,6 +24,13 @@ describe('httpApi: containers and the journal', () => {
     expect(fetchMock.mock.calls.map((c) => c[0])).toEqual(['/api/containers', '/api/containers/abc/logs?lines=50'])
   })
 
+  it('reads the drives, and says who may not', async () => {
+    fetchMock.mockReturnValueOnce(reply(200, [{ name: 'nvme0' }])).mockReturnValueOnce(reply(403, { error: 'admin' }))
+    expect(await httpApi.drives()).toEqual([{ name: 'nvme0' }])
+    await expect(httpApi.drives()).rejects.toMatchObject({ code: 'admin' })
+    expect(fetchMock.mock.calls.map((c) => c[0])).toEqual(['/api/drives', '/api/drives'])
+  })
+
   it('posts an action with the request header', async () => {
     fetchMock.mockReturnValueOnce(reply(204))
     await httpApi.containerAction('abc', 'restart')

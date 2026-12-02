@@ -147,6 +147,7 @@ check "core services active" services_active
 check "serial login prompt where there is a serial console" services_active "serial-getty@ttyS0"
 check "Docker answers" docker_answers
 check "answers to <host>.local on the local network" mdns_answers
+check "smartd installed and enabled to watch the drives" drives_watched
 # Kura Desktop (ADR-023)
 if [ "${DESKTOP}" = false ]; then
     check "desktop: off as the setup file asked, nothing on 443" desktop_off

@@ -8,9 +8,10 @@ import { DAY_POINTS, DAY_STEP_MS, HOUR_POINTS } from './types'
 import { createMockApps } from './mockApps'
 import { MockVncChannel } from './mockBrowser'
 import { createMockCatalog } from './mockCatalog'
+import { createMockDrives } from './mockDrives'
 import { createMockFiles } from './mockFiles'
 import { createMockSettings } from './mockSettings'
-import type { Api, Prefs, Proc, Sample, StatsMessage, SystemInfo, Unit, User } from './types'
+import type { Api, Prefs, Proc, Sample, Sensor, StatsMessage, SystemInfo, Unit, User } from './types'
 
 export const MOCK_PASSWORD = 'kura'
 const GB = 1024 ** 3
@@ -69,6 +70,16 @@ const units: Unit[] = [
   { name: 'kura-issue.service', state: 'inactive', mem: null, since: Date.now() - 60e3 },
 ]
 
+/** The sensors of a small PC: the chip's name, then the sensor's where it has one. */
+const sensors: Sensor[] = [
+  { name: 'coretemp Package id 0', tempC: 47 },
+  { name: 'coretemp Core 0', tempC: 45 },
+  { name: 'coretemp Core 1', tempC: 47 },
+  { name: 'nvme Composite', tempC: 33.9 },
+  { name: 'pch_cannonlake', tempC: 35 },
+  { name: 'acpitz 2', tempC: 39 },
+]
+
 const procs: Proc[] = [
   { pid: 2211, name: 'immich-server', user: 'root', cpu: 6.4, mem: 812 * MB },
   { pid: 1980, name: 'jellyfin', user: 'root', cpu: 3.1, mem: 604 * MB },
@@ -100,7 +111,7 @@ export function createMockApi(): Api {
     stats(onMessage: (m: StatsMessage) => void) {
       const now = Date.now()
       const hist = { '1h': history(now, HOUR_POINTS, SAMPLE_MS), '24h': history(now, DAY_POINTS, DAY_STEP_MS) }
-      onMessage({ type: 'snapshot', history: hist, units, procs })
+      onMessage({ type: 'snapshot', history: hist, units, procs, sensors })
       const timer = setInterval(() => onMessage({ type: 'sample', sample: sampleAt(Date.now()) }), SAMPLE_MS)
       return () => clearInterval(timer)
     },
@@ -108,6 +119,7 @@ export function createMockApi(): Api {
     ...createMockSettings(() => user, system.hostname, MOCK_PASSWORD),
     ...createMockFiles(),
     ...createMockCatalog(() => user),
+    ...createMockDrives(() => user),
     browser: () => new MockVncChannel(),
     async browserStop() {},
   }

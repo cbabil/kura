@@ -5,7 +5,7 @@
  * a CORS preflight, so another site cannot forge them; kura-desktopd refuses
  * POST and PUT without it (CSRF defence, alongside SameSite=Strict and Origin).
  */
-import { API_ERROR_CODES, ApiError, type Api, type BrowserChannel, type Container, type AppChange, type Catalog, type FileChange, type Folder, type JournalFilter, type JournalPage, type LogLine, type LoginError, type LoginResult, type Prefs, type StatsMessage, type SystemInfo, type TerminalHandlers, type Settings, type TerminalSession, type Trashed, type UpdateStatus, type User } from './types'
+import { API_ERROR_CODES, ApiError, type Api, type BrowserChannel, type Container, type AppChange, type Catalog, type Drive, type FileChange, type Folder, type JournalFilter, type JournalPage, type LogLine, type LoginError, type LoginResult, type Prefs, type StatsMessage, type SystemInfo, type TerminalHandlers, type Settings, type TerminalSession, type Trashed, type UpdateStatus, type User } from './types'
 
 const CHANGE = { 'x-kura-request': '1' }
 const JSON_HEADERS = { ...CHANGE, 'content-type': 'application/json' }
@@ -149,6 +149,7 @@ export const httpApi: Api = {
   changeSetting: (change) => call<void>('/api/settings', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(change) }),
   changePassword: (current, password) =>
     call<void>('/api/password', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ current, password }) }),
+  drives: () => call<Drive[]>('/api/drives'),
   catalog: () => call<Catalog>('/api/catalog'),
   changeApp: (change: AppChange) => call<void>('/api/catalog', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(change) }),
   files: (path) => call<Folder>(path ? `/api/files?path=${encodeURIComponent(path)}` : '/api/files'),
