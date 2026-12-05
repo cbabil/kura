@@ -196,15 +196,42 @@ menu_root() {
     fi
 }
 
-@test "sync-efi: an older release's menu becomes this release's, for the same root, and the old one is kept" {
+@test "sync-efi: an older menu that Kura wrote becomes this release's, for the same root, and the old one is kept" {
     menu_root old
+    mkdir -p "$(dirname "${WRITTEN}")"
+    cp "${MENU}" "${WRITTEN}"
     cp "${MENU}" "${BATS_TEST_TMPDIR}/old.cfg"
     run "${REPO_ROOT}/scripts/x86_64/sync-efi.sh"
     [ "$status" -eq 0 ]
     cmp "${MENU}" "${BATS_TEST_TMPDIR}/current.cfg"
     cmp "${MENU}.previous" "${BATS_TEST_TMPDIR}/old.cfg"
     cmp "${WRITTEN}" "${MENU}"
+    [ ! -e "${MENU}.new" ]
     output_has "${PC_GRUB_CFG}"
+}
+
+@test "sync-efi: a different menu with no record of who wrote it is left alone, and not recorded" {
+    menu_root old
+    cp "${MENU}" "${BATS_TEST_TMPDIR}/old.cfg"
+    run "${REPO_ROOT}/scripts/x86_64/sync-efi.sh"
+    [ "$status" -eq 0 ]
+    cmp "${MENU}" "${BATS_TEST_TMPDIR}/old.cfg"
+    [ ! -e "${WRITTEN}" ]
+    [ ! -e "${MENU}.previous" ]
+    output_has "left as it is"
+}
+
+@test "sync-efi: a menu that cannot be written whole never replaces the one that boots" {
+    menu_root old
+    mkdir -p "$(dirname "${WRITTEN}")"
+    cp "${MENU}" "${WRITTEN}"
+    cp "${MENU}" "${BATS_TEST_TMPDIR}/old.cfg"
+    mkdir "${MENU}.new"     # the write of the new menu fails
+    run "${REPO_ROOT}/scripts/x86_64/sync-efi.sh"
+    [ "$status" -eq 0 ]
+    cmp "${MENU}" "${BATS_TEST_TMPDIR}/old.cfg"
+    cmp "${WRITTEN}" "${BATS_TEST_TMPDIR}/old.cfg"
+    output_has "WARNING"
 }
 
 @test "sync-efi: this release's menu is left as it is, and remembered" {
@@ -225,7 +252,7 @@ menu_root() {
     run "${REPO_ROOT}/scripts/x86_64/sync-efi.sh"
     [ "$status" -eq 0 ]
     cmp "${MENU}" "${BATS_TEST_TMPDIR}/edited.cfg"
-    output_has "left as the owner changed it"
+    output_has "left as it is"
 }
 
 @test "sync-efi: a menu it cannot read the root from is left alone" {

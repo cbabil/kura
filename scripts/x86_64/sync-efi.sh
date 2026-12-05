@@ -28,8 +28,8 @@ done < <(grep -v '^#' "${LIST}")
 # ---- GRUB's menu ----
 # The image build wrote it once; a release that changes it (the look, the
 # kernel's arguments) reaches an installed device here. The root it boots is
-# read from the menu on the device, never guessed, and a menu the owner
-# changed since Kura last wrote it is left alone.
+# read from the menu on the device, never guessed, and only a menu that is
+# byte for byte what Kura last wrote is replaced.
 
 # shellcheck source=scripts/x86_64/pc-image.sh
 source "${SYNC_PC_IMAGE:-$(dirname "$0")/pc-image.sh}"
@@ -52,16 +52,26 @@ sync_menu() {
         cmp -s "${MENU}" "${WRITTEN}" || remember_menu
         return 0
     fi
-    if [ -f "${WRITTEN}" ] && ! cmp -s "${MENU}" "${WRITTEN}"; then
-        echo "${PC_GRUB_CFG} left as the owner changed it"
+    # Only a menu known to be Kura's own is replaced: one with no record of
+    # who wrote it (a device installed before ADR-041) may hold the owner's
+    # changes, and so may one that differs from the record
+    if ! cmp -s "${MENU}" "${WRITTEN}"; then
+        echo "${PC_GRUB_CFG} left as it is: it is not the menu Kura wrote"
         return 0
     fi
-    cp "${MENU}" "${MENU}.previous"
-    printf '%s\n' "${new}" > "${MENU}.new"
-    mv "${MENU}.new" "${MENU}"
-    remember_menu
+    # The menu that boots is replaced only by a whole new one: every step is
+    # checked, and the new file is read back before it takes the name
+    rm -f "${MENU}.new"
+    cp "${MENU}" "${MENU}.previous" || return 1
+    if ! printf '%s\n' "${new}" > "${MENU}.new" || [ "$(cat "${MENU}.new")" != "${new}" ]; then
+        rm -f "${MENU}.new"
+        return 1
+    fi
+    sync
+    mv "${MENU}.new" "${MENU}" || return 1
+    remember_menu || return 1
     echo "Updated ${PC_GRUB_CFG} on the EFI partition (the one before is ${PC_GRUB_CFG}.previous)"
 }
 
-sync_menu || echo "WARNING: GRUB's menu was not checked" >&2
+sync_menu || echo "WARNING: GRUB's menu was not updated; the one that boots is unchanged" >&2
 sync
