@@ -7,6 +7,8 @@
 
 DISK_IMAGE_LOOP=""
 DISK_IMAGE_MNT=""
+# how often to ask the kernel again for a partition that is not there yet
+DISK_IMAGE_WAIT_TRIES=20
 
 # disk_image_cleanup: unmount and detach whatever is still attached
 disk_image_cleanup() {
@@ -28,6 +30,30 @@ disk_image_attach() {
     modprobe loop 2>/dev/null || true
     [ -n "$(trap -p EXIT)" ] || trap disk_image_cleanup EXIT
     DISK_IMAGE_LOOP=$(losetup --show --partscan -f "$1")
+    disk_image_wait_partitions "$1"
+}
+
+# disk_image_wait_partitions <img>: losetup returns before udev has made the
+# partitions' devices, and now and then the kernel's scan loses to it
+# altogether; ask again until every partition of the image has its device
+disk_image_wait_partitions() {
+    local count tries=0 n missing
+    count=$(partx -g -o NR "$1" | wc -l)
+    while :; do
+        missing=""
+        for n in $(seq 1 "${count}"); do
+            [ -e "${DISK_IMAGE_LOOP}p${n}" ] || { missing="${DISK_IMAGE_LOOP}p${n}"; break; }
+        done
+        [ -n "${missing}" ] || return 0
+        if [ "${tries}" -ge "${DISK_IMAGE_WAIT_TRIES}" ]; then
+            echo "ERROR: ${missing} did not appear" >&2
+            return 1
+        fi
+        tries=$(( tries + 1 ))
+        partx -u "${DISK_IMAGE_LOOP}" 2>/dev/null || true
+        udevadm settle --timeout=5 2>/dev/null || true
+        [ -e "${missing}" ] || sleep 0.5
+    done
 }
 
 # disk_image_mount <partition>: mounted on a new directory, DISK_IMAGE_MNT

@@ -1,7 +1,7 @@
 {
   "id": "adguard-home",
   "name": "AdGuard Home",
-  "version": "0.107.56",
+  "version": "0.107.80",
   "port": 3000,
   "fixedPorts": [
     53

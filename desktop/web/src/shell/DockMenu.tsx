@@ -56,12 +56,12 @@ export function DockMenu({ menu, kept, running, onClose, onOpen, onQuit, onKeep 
       </Menu>
       <Menu open={Boolean(menu && options)} anchorEl={options} onClose={() => setOptions(null)} {...BESIDE}>
         {running ? (
-          <MenuItem role="menuitemcheckbox" aria-checked={kept} onClick={choose((app) => onKeep(app, !kept))} sx={{ pl: 1 }}>
+          <MenuItem role="menuitemcheckbox" aria-checked={kept} onClick={choose((app) => onKeep(app, !kept))} sx={{ paddingInlineStart: 1 }}>
             <Box sx={{ width: TICK, display: 'flex' }}>{kept && <Glyph name="check" size={16} />}</Box>
             {t('dock.keep')}
           </MenuItem>
         ) : (
-          <MenuItem onClick={choose((app) => onKeep(app, false))} sx={{ pl: `${8 + TICK}px` }}>{t('dock.remove')}</MenuItem>
+          <MenuItem onClick={choose((app) => onKeep(app, false))} sx={{ paddingInlineStart: `${8 + TICK}px` }}>{t('dock.remove')}</MenuItem>
         )}
       </Menu>
     </>

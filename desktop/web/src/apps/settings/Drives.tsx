@@ -57,7 +57,7 @@ function DriveCard({ drive }: { drive: Drive }) {
           <Box component="span"><Dot color={color} />{drive.model || drive.name}</Box>
           {drive.model && <Box component="span" sx={{ ...SECONDARY, fontFamily: MONO }}>{drive.name}</Box>}
           {drive.size !== null && <Box component="span" sx={SECONDARY}>{format.bytes(drive.size)}</Box>}
-          <Box component="span" sx={{ ml: 'auto', color: 'text.secondary' }}>{t(label)}</Box>
+          <Box component="span" sx={{ marginInlineStart: 'auto', color: 'text.secondary' }}>{t(label)}</Box>
         </Box>
         <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(118px, 1fr))', gap: '8px 12px', m: 0, mt: 1.25 }}>
           {figures(drive, i18n).map(([name, value]) => (

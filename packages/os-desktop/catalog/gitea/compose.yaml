@@ -3,7 +3,7 @@
 # moves with Kura's releases.
 services:
   gitea:
-    image: gitea/gitea:1.23.1
+    image: gitea/gitea:1.27.3
     container_name: gitea
     restart: unless-stopped
     security_opt:

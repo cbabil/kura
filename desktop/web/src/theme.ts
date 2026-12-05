@@ -50,10 +50,11 @@ declare module '@mui/material/styles' {
   }
 }
 
-export function makeTheme(mode: Mode): Theme {
+export function makeTheme(mode: Mode, direction: 'ltr' | 'rtl' = 'ltr'): Theme {
   const s = modes[mode]
   const { background, paper, text, muted, divider, ...kura } = s
   return createTheme({
+    direction,
     kura,
     palette: {
       mode,

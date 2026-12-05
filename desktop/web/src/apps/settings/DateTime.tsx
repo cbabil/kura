@@ -32,7 +32,7 @@ export function DateTime({ settings, reload }: SectionProps) {
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5 }}>
           <FormControlLabel label={t('settings.time.ntp')}
             control={<Switch size="small" checked={ntp} disabled={change.busy} onChange={(e) => change.run({ what: 'ntp', on: e.target.checked })} />} />
-          <Box role="status" sx={{ ml: 'auto', color: 'text.secondary' }}>
+          <Box role="status" sx={{ marginInlineStart: 'auto', color: 'text.secondary' }}>
             <Dot color={synced ? colors.success : colors.warning} />
             {t(synced ? 'settings.time.synced' : 'settings.time.unsynced')}
           </Box>

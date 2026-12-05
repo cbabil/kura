@@ -3,7 +3,7 @@
 # moves with Kura's releases.
 services:
   syncthing:
-    image: syncthing/syncthing:1.29.2
+    image: syncthing/syncthing:1.30.0
     container_name: syncthing
     restart: unless-stopped
     security_opt:

@@ -72,7 +72,7 @@ export default function XtermView({ api, onEnd }: { api: Api; onEnd(reason: Term
 
   return (
     <Box data-keys="app" sx={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', p: '8px 4px 4px 10px' }}>
-      <Box ref={host} aria-label={t('terminal.label')} sx={{ flex: 1, minWidth: 0, minHeight: 0, overflow: 'hidden' }} />
+      <Box ref={host} dir="ltr" aria-label={t('terminal.label')} sx={{ flex: 1, minWidth: 0, minHeight: 0, overflow: 'hidden' }} />
     </Box>
   )
 }

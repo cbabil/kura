@@ -1,7 +1,7 @@
 {
   "id": "gitea",
   "name": "Gitea",
-  "version": "1.23.1",
+  "version": "1.27.3",
   "port": 3003,
   "fixedPorts": [],
   "shared": [],

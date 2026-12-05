@@ -115,7 +115,7 @@ function ContainersBody({ compact, minimized }: AppProps) {
                   <Box sx={{ fontSize: 12.5, color: 'text.secondary' }}>
                     {t('containers.running', { running: g.items.filter(isUp).length, count: g.items.length })}
                   </Box>
-                  <Box sx={{ ml: 'auto', fontSize: 12.5, color: 'text.secondary' }}>{tn('containers.count', g.items.length)}</Box>
+                  <Box sx={{ marginInlineStart: 'auto', fontSize: 12.5, color: 'text.secondary' }}>{tn('containers.count', g.items.length)}</Box>
                 </Box>
               )}
               <Box role="list" aria-label={g.project ?? t('containers.list')}>

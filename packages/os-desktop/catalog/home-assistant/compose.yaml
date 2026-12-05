@@ -3,7 +3,7 @@
 # moves with Kura's releases.
 services:
   home-assistant:
-    image: ghcr.io/home-assistant/home-assistant:2025.1.4
+    image: ghcr.io/home-assistant/home-assistant:2026.11.3
     container_name: home-assistant
     restart: unless-stopped
     security_opt:

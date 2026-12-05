@@ -8,7 +8,7 @@ import { CssBaseline, Snackbar, useMediaQuery } from '@mui/material'
 import { ThemeProvider } from '@mui/material/styles'
 import type { Api, User } from './api'
 import { watchSession } from './api/watchSession'
-import { I18nProvider, pickLanguage, useI18n } from './i18n'
+import { dirOf, I18nProvider, pickLanguage, useI18n } from './i18n'
 import { Desktop } from './shell/Desktop'
 import { SignIn } from './signin/SignIn'
 import { makeTheme, type Mode } from './theme'
@@ -25,9 +25,10 @@ export function App({ api }: { api: Api }) {
   const { prefs, update, saveFailed, dismissSaveError } = usePrefs(api, Boolean(user))
   const systemDark = useMediaQuery('(prefers-color-scheme: dark)', { noSsr: true })
   const mode: Mode = prefs.theme === 'system' ? (systemDark ? 'dark' : 'light') : prefs.theme
-  const theme = useMemo(() => makeTheme(user ? mode : systemDark ? 'dark' : 'light'), [user, mode, systemDark])
   // Before sign-in the browser's language; after, the user's choice
   const lang = pickLanguage(user ? prefs.language : 'auto', navigator.languages)
+  const dir = dirOf(lang)
+  const theme = useMemo(() => makeTheme(user ? mode : systemDark ? 'dark' : 'light', dir), [user, mode, systemDark, dir])
 
   useEffect(() => {
     api.session().then(setUser, () => setUser(null))

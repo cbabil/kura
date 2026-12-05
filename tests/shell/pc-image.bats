@@ -173,6 +173,106 @@ sync_root() {
     file_has "${rootfs}/etc/apt/sources.list" "trixie-security main non-free-firmware"
 }
 
+# ---- sync-efi: GRUB's menu follows the release (ADR-041) ----
+
+UUID="11111111-2222-3333-4444-555555555555"
+PARTUUID="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+
+# menu_root [old]: a mounted EFI partition whose menu is this release's, or
+# an older release's (no best_mode, other kernel arguments) with "old"
+menu_root() {
+    sync_root
+    mountpoint() { return 0; }
+    export -f mountpoint
+    MENU="${SYNC_ROOT}/boot/efi/${PC_GRUB_CFG}"
+    WRITTEN="${SYNC_ROOT}/var/lib/kura/grub.cfg.written"
+    export SYNC_STATE="${WRITTEN}"
+    mkdir -p "$(dirname "${MENU}")"
+    pc_grub_cfg "${UUID}" "${PARTUUID}" "Kura" > "${BATS_TEST_TMPDIR}/current.cfg"
+    if [ "${1:-}" = old ]; then
+        grep -v -e best_mode -e gfxpayload "${BATS_TEST_TMPDIR}/current.cfg" | sed 's/ quiet splash/ quiet/' > "${MENU}"
+    else
+        cp "${BATS_TEST_TMPDIR}/current.cfg" "${MENU}"
+    fi
+}
+
+@test "sync-efi: an older menu that Kura wrote becomes this release's, for the same root, and the old one is kept" {
+    menu_root old
+    mkdir -p "$(dirname "${WRITTEN}")"
+    cp "${MENU}" "${WRITTEN}"
+    cp "${MENU}" "${BATS_TEST_TMPDIR}/old.cfg"
+    run "${REPO_ROOT}/scripts/x86_64/sync-efi.sh"
+    [ "$status" -eq 0 ]
+    cmp "${MENU}" "${BATS_TEST_TMPDIR}/current.cfg"
+    cmp "${MENU}.previous" "${BATS_TEST_TMPDIR}/old.cfg"
+    cmp "${WRITTEN}" "${MENU}"
+    [ ! -e "${MENU}.new" ]
+    output_has "${PC_GRUB_CFG}"
+}
+
+@test "sync-efi: a different menu with no record of who wrote it is left alone, and not recorded" {
+    menu_root old
+    cp "${MENU}" "${BATS_TEST_TMPDIR}/old.cfg"
+    run "${REPO_ROOT}/scripts/x86_64/sync-efi.sh"
+    [ "$status" -eq 0 ]
+    cmp "${MENU}" "${BATS_TEST_TMPDIR}/old.cfg"
+    [ ! -e "${WRITTEN}" ]
+    [ ! -e "${MENU}.previous" ]
+    output_has "left as it is"
+}
+
+@test "sync-efi: a menu that cannot be written whole never replaces the one that boots" {
+    menu_root old
+    mkdir -p "$(dirname "${WRITTEN}")"
+    cp "${MENU}" "${WRITTEN}"
+    cp "${MENU}" "${BATS_TEST_TMPDIR}/old.cfg"
+    mkdir "${MENU}.new"     # the write of the new menu fails
+    run "${REPO_ROOT}/scripts/x86_64/sync-efi.sh"
+    [ "$status" -eq 0 ]
+    cmp "${MENU}" "${BATS_TEST_TMPDIR}/old.cfg"
+    cmp "${WRITTEN}" "${BATS_TEST_TMPDIR}/old.cfg"
+    output_has "WARNING"
+}
+
+@test "sync-efi: this release's menu is left as it is, and remembered" {
+    menu_root
+    run "${REPO_ROOT}/scripts/x86_64/sync-efi.sh"
+    [ "$status" -eq 0 ]
+    cmp "${MENU}" "${BATS_TEST_TMPDIR}/current.cfg"
+    [ ! -e "${MENU}.previous" ]
+    cmp "${WRITTEN}" "${MENU}"
+}
+
+@test "sync-efi: a menu the owner changed since Kura wrote it is left alone" {
+    menu_root old
+    mkdir -p "$(dirname "${WRITTEN}")"
+    cp "${MENU}" "${WRITTEN}"
+    sed -i.bak 's/ ro / ro nomodeset /' "${MENU}" && rm -f "${MENU}.bak"
+    cp "${MENU}" "${BATS_TEST_TMPDIR}/edited.cfg"
+    run "${REPO_ROOT}/scripts/x86_64/sync-efi.sh"
+    [ "$status" -eq 0 ]
+    cmp "${MENU}" "${BATS_TEST_TMPDIR}/edited.cfg"
+    output_has "left as it is"
+}
+
+@test "sync-efi: a menu it cannot read the root from is left alone" {
+    menu_root old
+    echo "configfile /elsewhere.cfg" > "${MENU}"
+    run "${REPO_ROOT}/scripts/x86_64/sync-efi.sh"
+    [ "$status" -eq 0 ]
+    [ "$(cat "${MENU}")" = "configfile /elsewhere.cfg" ]
+    [ ! -e "${MENU}.previous" ]
+}
+
+@test "sync-efi: a name with a quote or a root that is not an id never reaches the menu" {
+    menu_root old
+    sed -i.bak "s/${PARTUUID}/x;reboot/" "${MENU}" && rm -f "${MENU}.bak"
+    cp "${MENU}" "${BATS_TEST_TMPDIR}/odd.cfg"
+    run "${REPO_ROOT}/scripts/x86_64/sync-efi.sh"
+    [ "$status" -eq 0 ]
+    cmp "${MENU}" "${BATS_TEST_TMPDIR}/odd.cfg"
+}
+
 @test "x86 customize-rootfs: installs the EFI sync run after every APT change" {
     local rootfs="${BATS_TEST_TMPDIR}/rootfs"
     mkdir -p "${rootfs}"
@@ -180,6 +280,7 @@ sync_root() {
     [ "$status" -eq 0 ]
     [ -x "${rootfs}/usr/lib/kura/sync-efi.sh" ]
     [ -f "${rootfs}/usr/lib/kura/efi-files.list" ]
+    [ -f "${rootfs}/usr/lib/kura/pc-image.sh" ]
     file_has "${rootfs}/etc/apt/apt.conf.d/90kura-efi" "DPkg::Post-Invoke"
     file_has "${rootfs}/etc/apt/apt.conf.d/90kura-efi" "/usr/lib/kura/sync-efi.sh"
 }

@@ -121,7 +121,7 @@ export function MenuBar(p: Props) {
       <Menu open={Boolean(open)} anchorEl={open?.el} onClose={() => setOpen(null)}>
         {open?.menu.items.map((item) => <MuiMenuItem key={item.label} dense onClick={() => choose(item)}>{t(item.label, item.vars)}</MuiMenuItem>)}
       </Menu>
-      <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: { xs: '8px', sm: '14px' }, pr: 1, flexShrink: 0 }}>
+      <Box sx={{ marginInlineStart: 'auto', display: 'flex', alignItems: 'center', gap: { xs: '8px', sm: '14px' }, paddingInlineEnd: 1, flexShrink: 0 }}>
         <StatusArea />
         <IconButton size="small" aria-label={t(p.mode === 'dark' ? 'status.light' : 'status.dark')} onClick={p.onToggleTheme}>
           <Glyph name={p.mode === 'dark' ? 'sun' : 'moon'} size={15} />

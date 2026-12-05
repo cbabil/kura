@@ -1,7 +1,7 @@
 {
   "id": "syncthing",
   "name": "Syncthing",
-  "version": "1.29.2",
+  "version": "1.30.0",
   "port": 8384,
   "fixedPorts": [
     21027,

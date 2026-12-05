@@ -26,7 +26,7 @@ function Devices({ settings }: SectionProps) {
               {' · '}
               {d.connected ? d.connection || t('settings.network.connected') : t('settings.network.disconnected')}
             </Box>
-            <Box sx={{ ml: 'auto', fontFamily: MONO, fontSize: 12.5 }}>{d.addresses.join(', ')}</Box>
+            <Box sx={{ marginInlineStart: 'auto', fontFamily: MONO, fontSize: 12.5 }}>{d.addresses.join(', ')}</Box>
             {d.connected && (
               <Box sx={{ flexBasis: '100%', fontSize: 12.5, color: 'text.secondary', fontFamily: MONO }}>
                 {t('settings.network.detail', { gateway: d.gateway || '—', dns: d.dns.join(', ') || '—', mac: d.mac })}

@@ -18,7 +18,7 @@ export function Volumes({ disks }: { disks: DiskUsage[] }) {
         <Card key={d.mount} sx={{ mb: 1.25 }}>
           <Box sx={{ display: 'flex', mb: 1 }}>
             <Box component="span" sx={{ fontFamily: MONO }}>{d.mount}</Box>
-            <Box component="span" sx={{ ml: 'auto', color: 'text.secondary' }}>
+            <Box component="span" sx={{ marginInlineStart: 'auto', color: 'text.secondary' }}>
               {t('activity.of', { used: format.bytes(d.used), size: format.bytes(d.size) })}
             </Box>
           </Box>
