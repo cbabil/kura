@@ -30,7 +30,7 @@ export function AppCard({ app, busy, onInstall, onUpdate, onRemove }: Props) {
       <Box role="listitem" aria-label={app.name} sx={{ display: 'flex', flexDirection: 'column', gap: 1, flex: 1 }}>
         <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
           <Box sx={{ fontWeight: 600, fontSize: 15 }}>{app.name}</Box>
-          <Box sx={{ ml: 'auto', fontSize: 12, color: 'text.secondary' }}>{t('catalog.version', { version: app.version })}</Box>
+          <Box sx={{ marginInlineStart: 'auto', fontSize: 12, color: 'text.secondary' }}>{t('catalog.version', { version: app.version })}</Box>
         </Box>
         {blurb && <Box sx={{ fontSize: 12.5, color: 'text.secondary', flex: 1 }}>{t(blurb)}</Box>}
         <Box sx={{ fontSize: 12.5 }}>
@@ -51,7 +51,7 @@ export function AppCard({ app, busy, onInstall, onUpdate, onRemove }: Props) {
           ) : (
             <Button size="small" variant="contained" disabled={busy} onClick={onInstall}>{t('catalog.install')}</Button>
           )}
-          <Link href={app.homepage} target="_blank" rel="noopener noreferrer" sx={{ ml: 'auto', fontSize: 12.5 }}>{t('catalog.website')}</Link>
+          <Link href={app.homepage} target="_blank" rel="noopener noreferrer" sx={{ marginInlineStart: 'auto', fontSize: 12.5 }}>{t('catalog.website')}</Link>
         </Box>
       </Box>
     </Card>

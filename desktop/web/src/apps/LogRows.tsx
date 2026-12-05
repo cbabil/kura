@@ -33,7 +33,7 @@ function Rows({ label, rows }: { label: string; rows: LogRow[] }) {
   }, [rows])
 
   return (
-    <Box ref={box} role="log" aria-label={label} tabIndex={0} className="no-scrollbar"
+    <Box ref={box} dir="ltr" role="log" aria-label={label} tabIndex={0} className="no-scrollbar"
       onScroll={(e) => {
         const el = e.currentTarget
         pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR

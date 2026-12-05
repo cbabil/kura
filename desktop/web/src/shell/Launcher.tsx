@@ -68,7 +68,7 @@ export function Launcher({ entries, onChoose, onClose }: Props) {
                 <Box>{entry.title}</Box>
                 <Box sx={{ color: 'text.secondary', fontSize: 12.5 }}>{entry.subtitle}</Box>
               </Box>
-              {i === current && <Box sx={{ ml: 'auto', color: k.faint, fontSize: 12 }}>{t('launcher.open')}</Box>}
+              {i === current && <Box sx={{ marginInlineStart: 'auto', color: k.faint, fontSize: 12 }}>{t('launcher.open')}</Box>}
             </Box>
           </Box>
         ))}

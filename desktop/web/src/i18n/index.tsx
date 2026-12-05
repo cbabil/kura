@@ -8,9 +8,9 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { en, type MessageKey, type PluralKey } from './en'
 import { makeFormat, type Format } from './format'
-import { catalogueOf, isLang, loadCatalogue, NAMES, type Lang } from './languages'
+import { catalogueOf, dirOf, isLang, loadCatalogue, NAMES, type Lang } from './languages'
 
-export { NAMES, loadCatalogue }
+export { NAMES, dirOf, loadCatalogue }
 export type { Lang }
 /** What a user can choose: a language code, or 'auto' for the browser's. */
 export type LanguageChoice = 'auto' | Lang
@@ -86,6 +86,7 @@ export function I18nProvider({ lang, children }: { lang: Lang; children: ReactNo
   const value = useMemo(() => makeI18n(lang), [lang, arrived])
   useEffect(() => {
     document.documentElement.lang = lang
+    document.documentElement.dir = dirOf(lang)
   }, [lang])
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
 }

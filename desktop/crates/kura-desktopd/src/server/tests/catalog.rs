@@ -19,12 +19,12 @@ async fn administrators_install_update_and_remove_what_kura_ships() {
     assert_eq!(names, ["AdGuard Home", "Gitea", "Home Assistant", "Jellyfin", "Syncthing", "Uptime Kuma"]);
     assert!(seen["job"].is_null());
     let gitea = app(&test, &admin, "gitea").await;
-    assert_eq!((gitea["installed"]["version"].as_str(), gitea["version"].as_str()), (Some("1.22.0"), Some("1.23.1")));
+    assert_eq!((gitea["installed"]["version"].as_str(), gitea["version"].as_str()), (Some("1.22.0"), Some("1.27.3")));
 
     assert_eq!(status(&test, change(&admin, r#"{"what":"install","id":"jellyfin","port":8096}"#)).await.0, 204);
     assert_eq!(app(&test, &admin, "jellyfin").await["installed"]["port"], 8096);
     assert_eq!(status(&test, change(&admin, r#"{"what":"update","id":"gitea"}"#)).await.0, 204);
-    assert_eq!(app(&test, &admin, "gitea").await["installed"]["version"], "1.23.1");
+    assert_eq!(app(&test, &admin, "gitea").await["installed"]["version"], "1.27.3");
     assert_eq!(status(&test, change(&admin, r#"{"what":"remove","id":"gitea","data":false}"#)).await.0, 204);
     assert!(app(&test, &admin, "gitea").await["installed"].is_null());
     let (_, after) = status(&test, request("GET", "/api/catalog", Some(&admin), None)).await;

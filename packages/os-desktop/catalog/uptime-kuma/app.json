@@ -1,7 +1,7 @@
 {
   "id": "uptime-kuma",
   "name": "Uptime Kuma",
-  "version": "1.23.16",
+  "version": "1.23.17",
   "port": 3001,
   "fixedPorts": [],
   "shared": [],

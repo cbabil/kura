@@ -106,7 +106,7 @@ function WindowFrame({ win, def, focused, bounds, z, view, command = null, actio
           pointerEvents: 'none', color: focused ? 'text.primary' : 'text.secondary' }}>
           {title}
         </Box>
-        <Box ref={setSlot} sx={{ ml: 'auto', zIndex: 1 }} onPointerDown={(e) => e.stopPropagation()} />
+        <Box ref={setSlot} sx={{ marginInlineStart: 'auto', zIndex: 1 }} onPointerDown={(e) => e.stopPropagation()} />
       </Box>
       <ToolbarSlot.Provider value={slot}>
         <Box sx={{ flex: 1, minHeight: 0, display: 'flex' }}>{Body ? <Body {...body} /> : <ComingSoon app={def} />}</Box>

@@ -40,7 +40,7 @@ export function FolderActions({ chosen, at, here, clip, setClip, onPaste, onOpen
         </>
       )}
       {clip && parentOf(clip.path) !== here && (
-        <Button size="small" variant="outlined" sx={{ ml: 'auto' }} onClick={onPaste}>{t('files.paste', { name: clip.name })}</Button>
+        <Button size="small" variant="outlined" sx={{ marginInlineStart: 'auto' }} onClick={onPaste}>{t('files.paste', { name: clip.name })}</Button>
       )}
     </Box>
   )

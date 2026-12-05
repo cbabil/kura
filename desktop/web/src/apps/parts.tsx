@@ -32,7 +32,7 @@ export function Tile({ title, value, unit, children }: { title: string; value: s
 }
 
 export function Dot({ color }: { color: string }) {
-  return <Box component="span" sx={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', bgcolor: color, mr: 1 }} />
+  return <Box component="span" sx={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', bgcolor: color, marginInlineEnd: 1 }} />
 }
 
 export function Legend({ items }: { items: { color: string; label: string }[] }) {
@@ -118,7 +118,7 @@ export function Sidebar<V extends string>(p: {
   return (
     <List component="nav" aria-label={p.label} dense disablePadding sx={{
       width: p.compact ? 'auto' : 186, flexShrink: 0, p: p.compact ? 1 : '12px 8px', bgcolor: k.chrome,
-      borderRight: p.compact ? 0 : 1, borderBottom: p.compact ? 1 : 0, borderColor: 'divider',
+      borderInlineEnd: p.compact ? 0 : '1px solid', borderBottom: p.compact ? 1 : 0, borderColor: 'divider',
       display: 'flex', flexDirection: p.compact ? 'row' : 'column', overflowX: 'auto', gap: '2px',
     }}>
       {p.views.map((v) => (

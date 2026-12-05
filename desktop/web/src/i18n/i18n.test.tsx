@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { en } from './en'
 import { NAMES, pickLanguage, makeI18n, I18nProvider, useI18n, type Lang } from './index'
-import { BUNDLED } from './languages'
+import { BUNDLED, dirOf } from './languages'
 
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
 /** Plural forms a language may add beyond English's one/other. */
@@ -93,6 +93,16 @@ function Probe() {
 }
 
 describe('I18nProvider', () => {
+  it('mirrors the page for a language written right to left, and only for one', () => {
+    const { unmount } = render(<I18nProvider lang="he"><Probe /></I18nProvider>)
+    expect(document.documentElement.dir).toBe('rtl')
+    unmount()
+    render(<I18nProvider lang="fr"><Probe /></I18nProvider>)
+    expect(document.documentElement.dir).toBe('ltr')
+    expect(dirOf('he')).toBe('rtl')
+    expect(Object.keys(NAMES).filter((l) => dirOf(l as Lang) === 'rtl')).toEqual(['he'])
+  })
+
   it('provides the language, its words and its number format', () => {
     render(<I18nProvider lang="fr"><Probe /></I18nProvider>)
     expect(screen.getByText('fr Ouvrir 5,8 Go')).toBeInTheDocument()

@@ -109,7 +109,7 @@ env_of() { cat "${ROOT}/srv/apps/$1/.env"; }
     run main install jellyfin 8096
     [ "$status" -eq 0 ]
     cmp "${CATALOG}/jellyfin/compose.yaml" "${ROOT}/srv/apps/jellyfin/compose.yaml"
-    [ "$(env_of jellyfin)" = "$(printf 'KURA_PORT=8096\nKURA_DATA=/srv/apps/jellyfin/data\nKURA_TZ=Europe/Paris\nKURA_VERSION=10.10.7')" ]
+    [ "$(env_of jellyfin)" = "$(printf 'KURA_PORT=8096\nKURA_DATA=/srv/apps/jellyfin/data\nKURA_TZ=Europe/Paris\nKURA_VERSION=10.11.11')" ]
     [ -d "${ROOT}/srv/apps/jellyfin/data/media" ]
     grep -q "docker compose --project-name jellyfin --project-directory ${ROOT}/srv/apps/jellyfin .* pull" "${CALLS}"
     grep -q "docker compose --project-name jellyfin .* up --detach" "${CALLS}"
@@ -169,7 +169,7 @@ env_of() { cat "${ROOT}/srv/apps/$1/.env"; }
     [ "$status" -eq 0 ]
     cmp "${CATALOG}/gitea/compose.yaml" "${ROOT}/srv/apps/gitea/compose.yaml"
     env_of gitea | grep -qx "KURA_PORT=3999"
-    env_of gitea | grep -qx "KURA_VERSION=1.23.1"
+    env_of gitea | grep -qx "KURA_VERSION=1.27.3"
     grep -q " pull" "${CALLS}"
     grep -q "up --detach" "${CALLS}"
     run main update jellyfin

@@ -2,8 +2,9 @@
  * The languages Kura Desktop has. English is the source and French was
  * written with it; both are part of the page. The others were translated by
  * machine from English (2026-11) and are fetched when chosen: corrections
- * from people who speak them are welcome. Hebrew is shown in the
- * left-to-right layout: a mirrored desktop is not done.
+ * from people who speak them are welcome. Hebrew mirrors the page (dirOf):
+ * styles that follow the reading direction use the logical properties
+ * (marginInlineStart, not ml), and windows keep their place on the screen.
  * Adding a language: locales/<code>.json and one line in NAMES.
  */
 import { en, type Messages } from './en'
@@ -19,6 +20,11 @@ export const NAMES = {
 export type Lang = keyof typeof NAMES
 
 export const isLang = (code: string): code is Lang => code in NAMES
+
+/** Languages written right to left. */
+const RTL: ReadonlySet<Lang> = new Set<Lang>(['he'])
+/** The direction a language is read in. */
+export const dirOf = (lang: Lang): 'ltr' | 'rtl' => (RTL.has(lang) ? 'rtl' : 'ltr')
 
 /** The catalogues that are part of the page. */
 export const BUNDLED: Partial<Record<Lang, Messages>> = { en, fr }

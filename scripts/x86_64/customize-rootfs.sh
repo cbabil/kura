@@ -27,6 +27,7 @@ echo "Applying x86_64-specific customization..."
 install -d "${ROOTFS}/usr/lib/${BRAND}" "${ROOTFS}/etc/apt/apt.conf.d" "${ROOTFS}/boot/efi"
 install -m 0755 "${SCRIPT_DIR}/sync-efi.sh" "${ROOTFS}/usr/lib/${BRAND}/sync-efi.sh"
 install -m 0644 "${SCRIPT_DIR}/efi-files.list" "${ROOTFS}/usr/lib/${BRAND}/efi-files.list"
+install -m 0644 "${SCRIPT_DIR}/pc-image.sh" "${ROOTFS}/usr/lib/${BRAND}/pc-image.sh"
 cat > "${ROOTFS}/etc/apt/apt.conf.d/90${BRAND}-efi" <<EOF
 DPkg::Post-Invoke { "if [ -x /usr/lib/${BRAND}/sync-efi.sh ]; then /usr/lib/${BRAND}/sync-efi.sh; fi"; };
 EOF

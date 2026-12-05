@@ -8,7 +8,7 @@ export function PathBar({ path, setPath }: { path: string; setPath(path: string)
   const parts = path.split('/').filter(Boolean)
   const part = { minWidth: 0, px: '5px', py: '1px', fontFamily: MONO, fontSize: 12.5, textTransform: 'none' } as const
   return (
-    <Box component="nav" aria-label={t('files.path')} className="no-scrollbar"
+    <Box component="nav" dir="ltr" aria-label={t('files.path')} className="no-scrollbar"
       sx={{ flex: '1 1 160px', minWidth: 0, display: 'flex', alignItems: 'center', overflowX: 'auto', whiteSpace: 'nowrap' }}>
       <Button size="small" color="inherit" sx={part} onClick={() => setPath('/')}>/</Button>
       {parts.map((name, i) => (
