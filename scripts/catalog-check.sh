@@ -11,12 +11,19 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CATALOG="${REPO}/packages/os-desktop/catalog"
 ARCHS="amd64 arm64"
+TRIES=3                       # a registry that does not answer is asked again
+PAUSE="${CHECK_PAUSE:-5}"     # seconds between two tries
 
 # check_image <image>: prints "ok", "MISSING" or "NO <processor>" and the
 # image; fails for the last two
 check_image() {
-    local image="$1" manifest arch
-    if ! manifest="$(docker manifest inspect "${image}" 2> /dev/null)"; then
+    local image="$1" manifest="" arch try
+    for (( try = 1; try <= TRIES; try++ )); do
+        manifest="$(docker manifest inspect "${image}" 2> /dev/null)" && break
+        manifest=""
+        [ "${try}" -eq "${TRIES}" ] || sleep "${PAUSE}"
+    done
+    if [ -z "${manifest}" ]; then
         echo "MISSING ${image}"
         return 1
     fi

@@ -76,10 +76,10 @@ kura_configure() {
     # login screen and the message after login then ask for
     systemd-sysusers 2>/dev/null || true
     systemd-tmpfiles --create 2>/dev/null || true
-    # The desktop's certificate, signed by Kura's own authority from 0.11
+    # The desktop's certificate, signed by Kura's own authority from 0.10
     # (ADR-044): replaced once on a device that had a self-signed one
     # Its command asks the desktop to reload, and a desktop from before
-    # 0.11 dies of that: one that ran is started again, whatever became of it
+    # 0.10 dies of that: one that ran is started again, whatever became of it
     local desktop=""
     ! systemctl is-active --quiet "${PKG_BRAND}-desktopd.service" || desktop=yes
     systemctl restart "${PKG_BRAND}-desktop-cert.service" || true

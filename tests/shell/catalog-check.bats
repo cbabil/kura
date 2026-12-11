@@ -21,7 +21,7 @@ archs='"amd64","arm64"'
 echo "{\"manifests\":[$(for a in ${archs//,/ }; do printf '{"platform":{"architecture":%s}},' "${a}"; done | sed 's/,$//')]}"
 STUB
     chmod +x "${STUB}/docker"
-    check() { PATH="${STUB}:${PATH}" run "${REPO_ROOT}/scripts/catalog-check.sh"; }
+    check() { CHECK_PAUSE=0 PATH="${STUB}:${PATH}" run "${REPO_ROOT}/scripts/catalog-check.sh"; }
 }
 
 @test "catalog-check: every pinned image that is there for both processors passes" {
@@ -48,4 +48,17 @@ STUB
     check
     [ "$status" -eq 1 ]
     output_has "NO arm64 ${ONLY_AMD64}"
+}
+
+@test "catalog-check: a registry that does not answer once is asked again" {
+    # seen in CI: the same image was there half a minute before
+    ONCE="$(sed -n 's/^    image: //p' "${REPO_ROOT}/packages/os-desktop/catalog/syncthing/compose.yaml")"
+    export ONCE MARK="${BATS_TEST_TMPDIR}/asked"
+    sed -i.bak '2a\
+if [ "${*: -1}" = "${ONCE:-}" ] \&\& [ ! -e "${MARK}" ]; then touch "${MARK}"; exit 1; fi
+' "${STUB}/docker"
+    check
+    [ "$status" -eq 0 ]
+    output_has "ok      ${ONCE}"
+    [ -e "${MARK}" ]
 }

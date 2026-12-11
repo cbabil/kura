@@ -179,7 +179,7 @@ link() { echo "${PKG_ROOT}/etc/systemd/system/$1.wants/$2"; }
     # The certificate moves to Kura's authority before the desktop restarts,
     # and is looked at weekly from now on (ADR-044). The desktop that ran
     # is started again whatever became of it: the certificate's command
-    # asks it to reload, and one from before 0.11 dies of that.
+    # asks it to reload, and one from before 0.10 dies of that.
     grep -n "" "${BATS_TEST_TMPDIR}/systemctl" > "${BATS_TEST_TMPDIR}/numbered"
     local asked cert desktop
     asked="$(grep "systemctl is-active --quiet kura-desktopd.service" "${BATS_TEST_TMPDIR}/numbered" | cut -d: -f1)"
