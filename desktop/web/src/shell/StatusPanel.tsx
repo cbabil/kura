@@ -6,7 +6,7 @@
  * desktop (the stats stream, the update check); only the containers are
  * asked for, and only while it shows. A click opens Activity Monitor.
  */
-import { useCallback, useEffect, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Box, ButtonBase, ClickAwayListener, Slide } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import { Meter } from '../apps/activity/Charts'
@@ -104,6 +104,21 @@ function UpdatesRow() {
   return <Row label={t('glance.updates')} value={t('glance.updates.none')} />
 }
 
+/** How long the server has run, counted on each minute. */
+function UptimeRow() {
+  const { t, format } = useI18n()
+  const since = useBootedAt()
+  // The minute's tick only draws the row again: the time is read when it is drawn,
+  // so it is never from before the server said how long it has run
+  const [, setTick] = useState(0)
+  useEffect(() => {
+    const timer = setInterval(() => setTick((n) => n + 1), 60_000)
+    return () => clearInterval(timer)
+  }, [])
+  if (!since) return null
+  return <Row label={t('glance.uptime')} value={format.uptime(since.getTime())} />
+}
+
 /** Over the windows, under the menu bar and its menus. */
 const LAYER = 1050
 /** The menu-bar button that shows and hides the panel: a click on it is not a click elsewhere. */
@@ -118,8 +133,7 @@ interface Props {
 
 export function StatusPanel({ open, onOpen, onClose }: Props) {
   const theme = useTheme()
-  const { t, format } = useI18n()
-  const since = useBootedAt()
+  const { t } = useI18n()
   useEffect(() => {
     if (!open) return undefined
     const onKey = (e: KeyboardEvent) => {
@@ -147,7 +161,7 @@ export function StatusPanel({ open, onOpen, onClose }: Props) {
             <ContainersRow />
             <ServicesRow />
             <UpdatesRow />
-            {since && <Row label={t('glance.since')} value={`${format.date(since)} ${format.time(since)}`} />}
+            <UptimeRow />
           </Box>
         </ClickAwayListener>
       </Box>

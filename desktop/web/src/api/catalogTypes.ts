@@ -24,6 +24,8 @@ export interface CatalogApp {
   category: Category
   /** The memory it needs to run well, in MiB; 0 when its facts do not say. */
   memoryMb: number
+  /** It is reached over HTTPS only: its own port is kept off the network (ADR-045). */
+  httpsOnly?: boolean
   /** The user of the first sign-in Kura makes for it (ADR-043), when it makes one. */
   signIn?: { user: string }
   /** The port chosen, the version installed and whether a first sign-in of Kura's can be shown, or null. */

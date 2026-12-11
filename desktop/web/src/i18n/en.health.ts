@@ -27,5 +27,5 @@ export const health = {
   'glance.updates.none': 'Up to date',
   'glance.updates.available': 'Kura {version} is ready',
   'glance.updates.restart': 'Restart needed',
-  'glance.since': 'Running since',
+  'glance.uptime': 'Uptime',
 } as const

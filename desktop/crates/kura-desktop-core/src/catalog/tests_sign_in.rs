@@ -51,7 +51,7 @@ fn the_first_sign_in_is_the_user_and_the_password_kura_made() {
 #[test]
 fn nothing_is_shown_without_the_note_the_secret_or_a_sound_name() {
     let (root, dir) = fixture();
-    for id in ["jellyfin", "nextcloud", "../grafana", ""] {
+    for id in ["jellyfin", "plex", "../grafana", ""] {
         assert!(first_sign_in(&root, id).is_none(), "{id}");
     }
     let app_dir = dir.path().join("srv/apps/grafana");

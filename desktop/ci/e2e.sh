@@ -253,7 +253,7 @@ status 403 -b "${jar}" -X PUT --data-binary x "${base}/api/files/content?path=${
 curl -sk -b "${jar}" "${base}/api/catalog" | jq -e '(.apps | length >= 6) and any(.apps[]; .id == "jellyfin" and .installed == null)' >/dev/null ||
     fail "the catalog is not read"
 catalog_op() { status "$1" -b "${jar}" "${DESKTOP_CHANGE[@]}" "${DESKTOP_POST[@]}" "${base}/api/catalog"; }
-echo '{"what":"install","id":"nextcloud","port":8080}' | catalog_op 400
+echo '{"what":"install","id":"plex","port":8080}' | catalog_op 400
 echo '{"what":"install","id":"jellyfin","port":22}' | catalog_op 400
 echo '{"what":"install","id":"jellyfin","port":8096,"image":"evil"}' | catalog_op 400
 echo '{"what":"update","id":"jellyfin"}' | catalog_op 400

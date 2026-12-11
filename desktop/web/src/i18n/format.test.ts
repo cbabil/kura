@@ -37,6 +37,13 @@ describe('format', () => {
     expect(en.since(now - 3 * 86400e3, now)).toBe('3 days')
     expect(fr.since(now - 3 * 86400e3, now)).toBe('3 j')
     expect(en.since(null, now)).toBe('—')
+    // how long something has run: the two largest units, the second only when it is not nothing
+    expect(en.uptime(now - (3 * 86400 + 4 * 3600 + 59) * 1000, now)).toBe('3 days 4 hr')
+    expect(en.uptime(now - 3 * 86400e3, now)).toBe('3 days')
+    expect(en.uptime(now - (2 * 3600 + 5 * 60) * 1000, now)).toBe('2 hr 5 min')
+    expect(en.uptime(now - 40e3, now)).toBe('0 min')
+    // French puts a narrow no-break space before the unit
+    expect(fr.uptime(now - (3 * 86400 + 4 * 3600) * 1000, now).replace(/\s/g, ' ')).toBe('3 j 4 h')
   })
 
   it('writes dates and times the language’s way', () => {

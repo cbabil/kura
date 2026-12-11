@@ -35,7 +35,7 @@ env_of() { cat "${ROOT}/srv/apps/$1/.env"; }
 
 @test "install: refuses what is not in the catalog, a bad port, a port in use, a second time" {
     local bad
-    for bad in "../etc 8080" "Jellyfin 8096" "nextcloud 8080" "jellyfin 80" "jellyfin 70000" "jellyfin 80a0" "jellyfin" "jellyfin 8096;id"; do
+    for bad in "../etc 8080" "Jellyfin 8096" "plex 8080" "jellyfin 80" "jellyfin 70000" "jellyfin 80a0" "jellyfin" "jellyfin 8096;id"; do
         # shellcheck disable=SC2086
         run main install ${bad}
         [ "$status" -ne 0 ] || { echo "accepted: ${bad}"; return 1; }

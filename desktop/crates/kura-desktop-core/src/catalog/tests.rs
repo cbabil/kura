@@ -65,7 +65,7 @@ fn a_change_becomes_the_root_commands_arguments() {
 
     use InvalidAppChange as No;
     let refused = [
-        (r#"{"what":"install","id":"nextcloud","port":8080}"#, No::Unknown),
+        (r#"{"what":"install","id":"plex","port":8080}"#, No::Unknown),
         (r#"{"what":"install","id":"renamed","port":8080}"#, No::Unknown),
         (r#"{"what":"install","id":"gitea","port":3003}"#, No::Installed),
         (r#"{"what":"install","id":"jellyfin","port":80}"#, No::Port),
@@ -155,4 +155,19 @@ fn a_template_says_whether_it_works_over_https() {
     let yes: Template = serde_json::from_str(&facts(r#","https":true"#)).unwrap();
     assert!(yes.https);
     assert_eq!(serde_json::to_value(&yes).unwrap()["https"], true);
+}
+
+#[test]
+fn a_template_says_when_it_is_reached_over_https_only() {
+    let facts = |more: &str| {
+        format!(
+            r#"{{"id":"a1","name":"A","version":"1","port":3000,"fixedPorts":[],"homepage":"https://example.org","category":"tools","memoryMb":64{more}}}"#
+        )
+    };
+    let no: Template = serde_json::from_str(&facts(r#","https":true"#)).unwrap();
+    assert!(!no.https_only);
+    assert!(serde_json::to_value(&no).unwrap().get("httpsOnly").is_none());
+    let only: Template = serde_json::from_str(&facts(r#","https":true,"httpsOnly":true"#)).unwrap();
+    assert!(only.https_only);
+    assert_eq!(serde_json::to_value(&only).unwrap()["httpsOnly"], true);
 }

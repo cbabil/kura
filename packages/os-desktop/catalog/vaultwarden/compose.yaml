@@ -1,0 +1,26 @@
+# Vaultwarden, as Kura's App Catalog installs it (ADR-032, ADR-045). The KURA_
+# values come from the .env beside this file; images are pinned and move
+# with Kura's releases. Its page works over HTTPS only: a browser gives the
+# vault what it needs to a secure page alone.
+services:
+  vaultwarden:
+    image: vaultwarden/server:1.37.5
+    container_name: vaultwarden
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${KURA_TZ}
+      # Nobody who finds the page can make an account: the owner invites
+      # each person by e-mail address at /admin, which opens with a password
+      # Kura made (ADR-043). An invited person then creates their account.
+      SIGNUPS_ALLOWED: "false"
+      INVITATIONS_ALLOWED: "true"
+      ADMIN_TOKEN: ${KURA_SECRET_ADMIN}
+    ports:
+      # To the device alone: the vault needs HTTPS in a browser, and the
+      # admin password must not cross the network in the clear. Kura's proxy
+      # is the only way in (ADR-045; "httpsOnly" in the facts).
+      - "127.0.0.1:${KURA_PORT}:80/tcp"
+    volumes:
+      - ${KURA_DATA}/data:/data

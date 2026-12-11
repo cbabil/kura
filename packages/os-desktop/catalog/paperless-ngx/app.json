@@ -10,5 +10,6 @@
   "memoryMb": 2048,
   "secrets": [
     "KEY"
-  ]
+  ],
+  "https": true
 }

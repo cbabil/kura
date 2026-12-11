@@ -1,0 +1,20 @@
+{
+  "id": "vaultwarden",
+  "name": "Vaultwarden",
+  "version": "1.37.5",
+  "port": 8222,
+  "fixedPorts": [],
+  "shared": [],
+  "homepage": "https://github.com/dani-garcia/vaultwarden",
+  "category": "tools",
+  "memoryMb": 256,
+  "secrets": [
+    "ADMIN"
+  ],
+  "signIn": {
+    "user": "admin",
+    "secret": "ADMIN"
+  },
+  "https": true,
+  "httpsOnly": true
+}

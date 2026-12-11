@@ -1,0 +1,19 @@
+{
+  "id": "nextcloud",
+  "name": "Nextcloud",
+  "version": "35.0.4",
+  "port": 8086,
+  "fixedPorts": [],
+  "shared": [],
+  "homepage": "https://nextcloud.com",
+  "category": "files",
+  "memoryMb": 1024,
+  "secrets": [
+    "ADMIN"
+  ],
+  "signIn": {
+    "user": "admin",
+    "secret": "ADMIN"
+  },
+  "https": true
+}

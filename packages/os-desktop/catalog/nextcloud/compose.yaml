@@ -1,0 +1,26 @@
+# Nextcloud, as Kura's App Catalog installs it (ADR-032, ADR-045). The KURA_
+# values come from the .env beside this file; images are pinned and move
+# with Kura's releases.
+services:
+  nextcloud:
+    image: nextcloud:35.0.4
+    container_name: nextcloud
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${KURA_TZ}
+      # Installed at the first start, with an administrator Kura made
+      # (ADR-043): no setup page for whoever opens it first
+      SQLITE_DATABASE: nextcloud
+      NEXTCLOUD_ADMIN_USER: admin
+      NEXTCLOUD_ADMIN_PASSWORD: ${KURA_SECRET_ADMIN}
+      # The names it answers by: the device's .local name and home addresses
+      NEXTCLOUD_TRUSTED_DOMAINS: "*.local localhost 10.*.*.* 172.*.*.* 192.168.*.* 169.254.*.*"
+      # Kura's HTTPS proxy reaches it from Docker's own networks; it is
+      # believed when it says a request came over HTTPS
+      TRUSTED_PROXIES: 172.16.0.0/12
+    ports:
+      - "${KURA_PORT}:80/tcp"
+    volumes:
+      - ${KURA_DATA}/html:/var/www/html
