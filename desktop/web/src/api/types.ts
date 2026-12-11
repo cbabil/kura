@@ -4,10 +4,10 @@
  * in step. The shapes of the D2 apps (containers, journal, terminal) are in
  * appTypes.ts and re-exported here.
  */
-import type { AppChange, Catalog } from './catalogTypes'
+import type { AppChange, AppSignIn, Catalog } from './catalogTypes'
 import type { Drive } from './driveTypes'
 import type { FileChange, Folder, Trashed } from './filesTypes'
-import type { SettingChange, Settings } from './settingsTypes'
+import type { Authority, SettingChange, Settings } from './settingsTypes'
 import type { Container, ContainerAction, JournalFilter, JournalPage, LogLine, PowerKind, TerminalHandlers, TerminalSession, UpdateKind, UpdateStatus } from './appTypes'
 
 export * from './appTypes'
@@ -155,12 +155,16 @@ export interface Api {
   changeSetting(change: SettingChange): Promise<void>
   /** One's own password; the current one proves who asks. */
   changePassword(current: string, password: string): Promise<void>
+  /** The fingerprint of Kura's own certificate authority (ADR-044). */
+  authority(): Promise<Authority>
   /** Every drive's health, as the drives report it (administrators). */
   drives(): Promise<Drive[]>
   /** The apps Kura ships and the last job (administrators). */
   catalog(): Promise<Catalog>
   /** Starts installing, updating or removing one app. */
   changeApp(change: AppChange): Promise<void>
+  /** The first sign-in Kura made for an installed app; `current` is the administrator's own password. */
+  appSignIn(id: string, current: string): Promise<AppSignIn>
   /** A folder of the signed-in user's own view of the disk; their home when no path is given. */
   files(path?: string): Promise<Folder>
   fileChange(change: FileChange): Promise<void>

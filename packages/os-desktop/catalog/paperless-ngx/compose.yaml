@@ -1,0 +1,31 @@
+# Paperless-ngx, as Kura's App Catalog installs it (ADR-032, ADR-042). The KURA_
+# values come from the .env beside this file; images are pinned and move
+# with Kura's releases.
+services:
+  paperless-ngx:
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.5.1
+    container_name: paperless-ngx
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - paperless-ngx-broker
+    environment:
+      PAPERLESS_TIME_ZONE: ${KURA_TZ}
+      PAPERLESS_REDIS: redis://paperless-ngx-broker:6379
+      PAPERLESS_SECRET_KEY: ${KURA_SECRET_KEY}
+    ports:
+      - "${KURA_PORT}:8000/tcp"
+    volumes:
+      - ${KURA_DATA}/data:/usr/src/paperless/data
+      - ${KURA_DATA}/media:/usr/src/paperless/media
+      - ${KURA_DATA}/consume:/usr/src/paperless/consume
+      - ${KURA_DATA}/export:/usr/src/paperless/export
+  paperless-ngx-broker:
+    image: valkey/valkey:9.2.1-alpine
+    container_name: paperless-ngx-broker
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ${KURA_DATA}/broker:/data

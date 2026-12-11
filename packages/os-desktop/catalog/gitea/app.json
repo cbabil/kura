@@ -5,5 +5,8 @@
   "port": 3003,
   "fixedPorts": [],
   "shared": [],
-  "homepage": "https://about.gitea.com"
+  "homepage": "https://about.gitea.com",
+  "category": "tools",
+  "memoryMb": 512,
+  "https": true
 }

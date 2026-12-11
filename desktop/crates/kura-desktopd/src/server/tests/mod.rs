@@ -2,6 +2,7 @@
 
 mod api;
 mod auth;
+mod authority;
 mod browser;
 mod catalog;
 mod containers;

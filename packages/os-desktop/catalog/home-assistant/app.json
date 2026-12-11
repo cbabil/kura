@@ -5,5 +5,8 @@
   "port": 8123,
   "fixedPorts": [],
   "shared": [],
-  "homepage": "https://www.home-assistant.io"
+  "homepage": "https://www.home-assistant.io",
+  "category": "home",
+  "memoryMb": 1024,
+  "https": true
 }

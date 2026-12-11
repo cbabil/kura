@@ -63,8 +63,12 @@ describe('App', () => {
 
   it('returns to the sign-in page when the server says the session has ended', async () => {
     const api = createMockApi()
-    api.containers = () => Promise.reject(new ApiError('signed_out'))
+    // The desktop's status panel asks for the containers too: the session ends once the desktop is up
+    const { containers } = api
+    let ended = false
+    api.containers = () => (ended ? Promise.reject(new ApiError('signed_out')) : containers())
     await signIn(api)
+    ended = true
     await userEvent.click(within(screen.getByRole('navigation', { name: 'Dock' })).getByLabelText('Containers'))
     expect(await screen.findByLabelText('User name')).toBeInTheDocument()
   })

@@ -1,0 +1,12 @@
+{
+  "id": "mealie",
+  "name": "Mealie",
+  "version": "3.32.0",
+  "port": 9925,
+  "fixedPorts": [],
+  "shared": [],
+  "homepage": "https://mealie.io",
+  "category": "home",
+  "memoryMb": 1024,
+  "https": true
+}

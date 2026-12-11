@@ -15,9 +15,9 @@ const menus: AppMenu[] = [
 const kuraMenu: AppMenu = { title: '蔵', items: [{ label: 'menu.about', run: about }] }
 
 function setup(over: Partial<Parameters<typeof MenuBar>[0]> = {}, api: Api = createMockApi()) {
-  const h = { onRun: vi.fn((item) => item.run({})), onToggleTheme: vi.fn(), onLauncher: vi.fn(), onUpdates: vi.fn() }
+  const h = { onRun: vi.fn((item) => item.run({})), onToggleTheme: vi.fn(), onLauncher: vi.fn(), onUpdates: vi.fn(), onStatus: vi.fn() }
   renderWithTheme(
-    <MenuBar appName="Activity Monitor" kuraMenu={kuraMenu} menus={menus} compact={false} mode="dark" {...h} {...over} />,
+    <MenuBar appName="Activity Monitor" kuraMenu={kuraMenu} menus={menus} compact={false} mode="dark" status={false} {...h} {...over} />,
     { api },
   )
   return h
@@ -31,6 +31,19 @@ describe('MenuBar', () => {
     // a thermometer and the reading; what it is shows on hover
     expect(screen.getByText(/^\d+(\.\d)?°$/).querySelector('svg')).not.toBeNull()
     expect(screen.getByLabelText('Online')).toBeInTheDocument()
+  })
+
+  it('has a button for the status panel that says whether it is open', async () => {
+    const h = setup()
+    const button = screen.getByRole('button', { name: 'Server status' })
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(button)
+    expect(h.onStatus).toHaveBeenCalledTimes(1)
+  })
+
+  it('marks the button while the panel is open', () => {
+    setup({ status: true })
+    expect(screen.getByRole('button', { name: 'Server status' })).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('runs the chosen item of an app menu or the Kura menu', async () => {

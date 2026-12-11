@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 # tests/shell/desktop.bats — Kura Desktop in the image (ADR-023, ADR-024):
-# scripts/common/install-desktop.sh and packages/os-desktop/src/os-desktop-cert
+# scripts/common/install-desktop.sh (the certificate is in desktop-ca.bats)
 
 REPO_ROOT="${BATS_TEST_DIRNAME}/../.."
 
@@ -15,7 +15,6 @@ setup() {
     printf '#!/bin/sh\necho agent\n' > "${DIST}/kura-agent"
     export OS_BRAND=kura OS_NAME=Kura
     INSTALL="${REPO_ROOT}/scripts/common/install-desktop.sh"
-    CERT="${REPO_ROOT}/packages/os-desktop/src/os-desktop-cert"
 }
 
 units() { echo "${ROOTFS}/usr/lib/systemd/system"; }
@@ -31,8 +30,9 @@ units() { echo "${ROOTFS}/usr/lib/systemd/system"; }
     [ -x "${ROOTFS}/usr/lib/kura/kura-desktop-cert" ]
     [ -x "${ROOTFS}/usr/lib/kura/kura-settings" ]
     [ -x "${ROOTFS}/usr/lib/kura/kura-apps" ]
-    run grep -c "__BRAND__" "${ROOTFS}/usr/lib/kura/kura-apps"
-    [ "$output" = "0" ]
+    run grep -c "__BRAND__" "${ROOTFS}/usr/lib/kura/kura-apps" "${ROOTFS}/usr/lib/kura/kura-apps-files"
+    [ "${lines[0]##*:}" = "0" ]
+    [ "${lines[1]##*:}" = "0" ]
     # the catalog's templates, as the repository has them
     cmp "${REPO_ROOT}/packages/os-desktop/catalog/jellyfin/compose.yaml" "${ROOTFS}/usr/lib/kura/catalog/jellyfin/compose.yaml"
     [ "$(find "${ROOTFS}/usr/lib/kura/catalog" -name app.json | wc -l)" -ge 6 ]
@@ -78,6 +78,29 @@ units() { echo "${ROOTFS}/usr/lib/systemd/system"; }
         [ "$(readlink "${ROOTFS}/etc/systemd/system/multi-user.target.wants/${unit}.service")" = \
           "/usr/lib/systemd/system/${unit}.service" ]
     done
+    # ...and the certificate is looked at every week (ADR-044)
+    [ "$(readlink "${ROOTFS}/etc/systemd/system/timers.target.wants/kura-desktop-cert.timer")" = \
+      "/usr/lib/systemd/system/kura-desktop-cert.timer" ]
+    [ -f "${ROOTFS}/usr/lib/kura/kura-desktop-ca" ]
+    # HTTPS for apps (ADR-045): the command, the fixed configuration, the unit
+    [ -x "${ROOTFS}/usr/lib/kura/kura-proxy-conf" ]
+    grep -q "ssl_certificate /var/lib/kura/proxy/tls.crt;" "${ROOTFS}/usr/lib/kura/kura-proxy.conf"
+    [ -L "${ROOTFS}/etc/systemd/system/multi-user.target.wants/kura-proxy.service" ]
+    grep -q "^ConditionPathExists=/var/lib/kura/proxy/nginx.conf$" "${ROOTFS}/usr/lib/systemd/system/kura-proxy.service"
+    grep -q "^ConditionPathExists=/var/lib/kura/proxy/tls.crt$" "${ROOTFS}/usr/lib/systemd/system/kura-proxy.service"
+    grep -q '^ExecStart=/usr/sbin/nginx -c /var/lib/kura/proxy/nginx.conf -g "daemon off;"$' "${ROOTFS}/usr/lib/systemd/system/kura-proxy.service"
+    # The unit runs again whenever asked: it has nothing that says "done"
+    ! grep -q "ConditionPathExists\|RemainAfterExit" "$(units)/kura-desktop-cert.service"
+    # It cannot hang the boot, and writes only where its files are
+    file_has "$(units)/kura-desktop-cert.service" "TimeoutStartSec=120"
+    file_has "$(units)/kura-desktop-cert.service" "ProtectSystem=strict"
+    file_has "$(units)/kura-desktop-cert.service" "ReadWritePaths=/var/lib/kura /run"
+    # A reload that came too early or to an older desktop ends it: it comes back
+    file_has "$(units)/kura-desktopd.service" "Restart=always"
+    file_has "$(units)/kura-desktopd.service" "ExecReload=/bin/kill -HUP \$MAINPID"
+    # ...and running it again does not restart the desktop
+    ! grep -q "^Requires=.*desktop-cert" "$(units)/kura-desktopd.service"
+    file_has "$(units)/kura-desktopd.service" "Wants=kura-desktop-cert.service"
 }
 
 @test "install: tells the firewall to open the desktop's port" {
@@ -111,46 +134,4 @@ units() { echo "${ROOTFS}/usr/lib/systemd/system"; }
     [ "$status" -eq 0 ]
     [ ! -e "${ROOTFS}/usr/lib/kura/kura-desktopd" ]
     [ "$(jq -r '.network_security.desktop // false' "${ROOTFS}/etc/kura/security/hardening.json")" = "false" ]
-}
-
-# ---- os-desktop-cert: the device's own certificate ----
-
-@test "cert: makes a key and a certificate for the host, and records the fingerprint" {
-    local state="${BATS_TEST_TMPDIR}/state"
-    DESKTOP_HOSTNAME=kura-nuc run "${CERT}" "${state}"
-    [ "$status" -eq 0 ]
-    [ "$(file_mode "${state}/tls.key")" = "600" ]
-    run openssl x509 -in "${state}/tls.crt" -noout -ext subjectAltName
-    output_has "DNS:kura-nuc.local"
-    output_has "DNS:kura-nuc"
-    output_has "DNS:localhost"
-    local want
-    want=$(openssl x509 -in "${state}/tls.crt" -noout -fingerprint -sha256 | cut -d= -f2)
-    [ "$(cat "${state}/fingerprint")" = "${want}" ]
-}
-
-@test "cert: the state folder is the server's too (0750: root's would shut it out of its certificate)" {
-    local state="${BATS_TEST_TMPDIR}/state" bin="${BATS_TEST_TMPDIR}/bin"
-    mkdir -p "${bin}"
-    printf '#!/bin/sh\necho "$@" >> "%s/chown-calls"\n' "${BATS_TEST_TMPDIR}" > "${bin}/chown"
-    chmod +x "${bin}/chown"
-    PATH="${bin}:${PATH}" DESKTOP_HOSTNAME=kura-nuc run "${CERT}" "${state}" kura-desktop
-    [ "$status" -eq 0 ]
-    grep -qx "kura-desktop:kura-desktop ${state}" "${BATS_TEST_TMPDIR}/chown-calls"
-    [ "$(file_mode "${state}")" = "750" ]
-}
-
-@test "cert: an existing certificate is kept" {
-    local state="${BATS_TEST_TMPDIR}/state"
-    DESKTOP_HOSTNAME=kura-nuc run "${CERT}" "${state}"
-    local before; before=$(cat "${state}/fingerprint")
-    DESKTOP_HOSTNAME=other run "${CERT}" "${state}"
-    [ "$status" -eq 0 ]
-    [ "$(cat "${state}/fingerprint")" = "${before}" ]
-}
-
-@test "cert: a hostname that is not a plain name is refused" {
-    DESKTOP_HOSTNAME='bad;name' run "${CERT}" "${BATS_TEST_TMPDIR}/state"
-    [ "$status" -ne 0 ]
-    [ ! -e "${BATS_TEST_TMPDIR}/state/tls.key" ]
 }

@@ -55,10 +55,18 @@ put "${DIST}/kura-helper" "${lib}/${BRAND}-helper" 0755
 # The file agent, which the helper has systemd run as the signed-in user (ADR-031)
 put "${DIST}/kura-agent" "${lib}/${BRAND}-agent" 0755
 brand "${SRC}/os-desktop-cert" "${lib}/${BRAND}-desktop-cert" 0755
+brand "${SRC}/os-desktop-ca" "${lib}/${BRAND}-desktop-ca" 0644
 brand "${SRC}/os-settings" "${lib}/${BRAND}-settings" 0755
 brand "${SRC}/os-settings-screens" "${lib}/${BRAND}-settings-screens" 0644
 # The App Catalog (ADR-032): the root command and the templates it installs
 brand "${SRC}/os-apps" "${lib}/${BRAND}-apps" 0755
+brand "${SRC}/os-apps-files" "${lib}/${BRAND}-apps-files" 0644
+# HTTPS for apps (ADR-045): Debian's nginx under Kura's own unit and
+# configuration. Debian's unit, with its site on port 80, is switched
+# off by migration 005.
+brand "${SRC}/os-proxy-conf" "${lib}/${BRAND}-proxy-conf" 0755
+brand "${SRC}/proxy.conf" "${lib}/${BRAND}-proxy.conf" 0644
+brand "${SRC}/os-proxy.service" "${units}/${BRAND}-proxy.service" 0644
 for template in "${SRC}"/../catalog/*/; do
     put "${template}app.json" "${lib}/catalog/$(basename "${template}")/app.json" 0644
     put "${template}compose.yaml" "${lib}/catalog/$(basename "${template}")/compose.yaml" 0644
@@ -67,14 +75,16 @@ brand "${SRC}/avahi-desktop.service" "${ROOTFS}/etc/avahi/services/${BRAND}-desk
 brand "${SRC}/os-desktop.service" "${units}/${BRAND}-desktopd.service" 0644
 brand "${SRC}/os-helper.service" "${units}/${BRAND}-helper.service" 0644
 brand "${SRC}/os-desktop-cert.service" "${units}/${BRAND}-desktop-cert.service" 0644
+brand "${SRC}/os-desktop-cert.timer" "${units}/${BRAND}-desktop-cert.timer" 0644
 brand "${SRC}/os-network-pending.service" "${units}/${BRAND}-network-pending.service" 0644
 brand "${SRC}/io.kura.Helper.conf" "${ROOTFS}/usr/share/dbus-1/system.d/io.kura.Helper.conf" 0644
 brand "${SRC}/sysusers.conf" "${ROOTFS}/usr/lib/sysusers.d/${BRAND}-desktop.conf" 0644
 brand "${SRC}/tmpfiles.conf" "${ROOTFS}/usr/lib/tmpfiles.d/${BRAND}-desktop.conf" 0644
 
-for unit in desktopd helper desktop-cert network-pending; do
+for unit in desktopd helper desktop-cert network-pending proxy; do
     enable_unit "${ROOTFS}" multi-user.target "/usr/lib/systemd/system/${BRAND}-${unit}.service"
 done
+enable_unit "${ROOTFS}" timers.target "/usr/lib/systemd/system/${BRAND}-desktop-cert.timer"
 
 # The local screen (ADR-033), and the same way Remote Desktop (ADR-035) and
 # the Browser (ADR-036). Its unit, user and command are in every PC

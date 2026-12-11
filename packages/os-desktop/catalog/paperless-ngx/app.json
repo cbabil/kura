@@ -1,0 +1,14 @@
+{
+  "id": "paperless-ngx",
+  "name": "Paperless-ngx",
+  "version": "3.5.1",
+  "port": 8010,
+  "fixedPorts": [],
+  "shared": [],
+  "homepage": "https://docs.paperless-ngx.com",
+  "category": "documents",
+  "memoryMb": 2048,
+  "secrets": [
+    "KEY"
+  ]
+}

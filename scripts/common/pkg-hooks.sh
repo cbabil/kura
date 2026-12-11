@@ -76,8 +76,19 @@ kura_configure() {
     # login screen and the message after login then ask for
     systemd-sysusers 2>/dev/null || true
     systemd-tmpfiles --create 2>/dev/null || true
-    systemctl try-restart "${PKG_BRAND}-helper.service" "${PKG_BRAND}-desktopd.service" \
-        "${PKG_BRAND}-issue.service" || true
+    # The desktop's certificate, signed by Kura's own authority from 0.10
+    # (ADR-044): replaced once on a device that had a self-signed one
+    # Its command asks the desktop to reload, and a desktop from before
+    # 0.10 dies of that: one that ran is started again, whatever became of it
+    local desktop=""
+    ! systemctl is-active --quiet "${PKG_BRAND}-desktopd.service" || desktop=yes
+    systemctl restart "${PKG_BRAND}-desktop-cert.service" || true
+    systemctl start "${PKG_BRAND}-desktop-cert.timer" || true
+    # HTTPS for apps (ADR-045): the proxy's configuration again, from this
+    # version's fixed part; it stays stopped where no app has HTTPS
+    [ ! -x "${PKG_LIB}/${PKG_BRAND}-proxy-conf" ] || "${PKG_LIB}/${PKG_BRAND}-proxy-conf" > /dev/null || true
+    systemctl try-restart "${PKG_BRAND}-helper.service" "${PKG_BRAND}-issue.service" || true
+    [ -z "${desktop}" ] || systemctl restart "${PKG_BRAND}-desktopd.service" || true
     # avahi with Kura's settings, whose drop-in this package brought
     systemctl try-restart avahi-daemon.service || true
     # smartd, which came as a new dependency and may have failed to start

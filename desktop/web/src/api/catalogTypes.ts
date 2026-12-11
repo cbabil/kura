@@ -5,6 +5,10 @@
  */
 import type { Job } from './appTypes'
 
+/** The kinds of app the catalog sorts by, in the order its filter shows them. */
+export const CATEGORIES = ['media', 'photos', 'files', 'documents', 'home', 'network', 'tools'] as const
+export type Category = (typeof CATEGORIES)[number]
+
 /** One app of the catalog. */
 export interface CatalogApp {
   id: string
@@ -17,8 +21,20 @@ export interface CatalogApp {
   fixedPorts: number[]
   shared: string[]
   homepage: string
-  /** The port chosen and the version installed, or null. */
-  installed: { port: number; version: string } | null
+  category: Category
+  /** The memory it needs to run well, in MiB; 0 when its facts do not say. */
+  memoryMb: number
+  /** The user of the first sign-in Kura makes for it (ADR-043), when it makes one. */
+  signIn?: { user: string }
+  /** The port chosen, the version installed and whether a first sign-in of Kura's can be shown, or null. */
+  /** `tlsPort`: the port Kura's proxy answers for it over HTTPS (ADR-045), when it has one. */
+  installed: { port: number; version: string; hasSignIn: boolean; tlsPort?: number } | null
+}
+
+/** POST /api/catalog/sign-in (administrators, with their own password): what an app started with. */
+export interface AppSignIn {
+  user: string
+  password: string
 }
 
 /** GET /api/catalog (administrators). */

@@ -45,12 +45,17 @@ _apply_rdp_rules() {
 DESKTOP_NETS_4="10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16"
 DESKTOP_NETS_6="fe80::/10 fc00::/7"
 
+# HTTPS for apps (ADR-045): the ports the proxy answers for them, the range
+# kura-apps gives them from
+APPS_TLS_PORTS="30443:30542"
+
 # _build_iptables_rules [family 4|6] [desktop true|false] [mdns true|false]
 # Inbound: SSH, at most 60 new connections a minute per source (a flood
 # guard: OpenSSH 10's PerSourcePenalties already slows sources whose logins
 # fail; open sessions match ESTABLISHED first). When Kura Desktop is
 # installed, HTTPS on 443 from local networks only, at most 120 new
-# connections a minute per source. Ports published by containers reach them
+# connections a minute per source; and, over IPv4 where the proxy listens,
+# the apps' HTTPS ports from the same networks. Ports published by containers reach them
 # through Docker's own FORWARD rules, added when dockerd starts after this
 # ruleset (os-security runs before sysinit.target). With mDNS (ADR-030),
 # UDP 5353 from the same local networks over IPv4, so the device answers to
@@ -77,6 +82,7 @@ RULES
         echo "-A INPUT -p tcp --dport 443 -m conntrack --ctstate NEW -m recent --name desktop --update --seconds 60 --hitcount 121 -j DROP"
         for net in ${nets}; do
             echo "-A INPUT -p tcp --dport 443 -s ${net} -j ACCEPT"
+            [ "${family}" != "4" ] || echo "-A INPUT -p tcp --dport ${APPS_TLS_PORTS} -s ${net} -j ACCEPT"
         done
     fi
     if [ "${mdns}" = "true" ] && [ "${family}" = "4" ]; then

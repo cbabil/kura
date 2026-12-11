@@ -4,15 +4,20 @@
 [Unit]
 Description=__BRAND_NAME__ Desktop
 After=network.target __BRAND__-desktop-cert.service __BRAND__-helper.service
-Requires=__BRAND__-desktop-cert.service
-Wants=__BRAND__-helper.service
+# Wanted, not required: running the certificate's unit again (weekly, or
+# after a host name change) must not restart the desktop (ADR-044)
+Wants=__BRAND__-desktop-cert.service __BRAND__-helper.service
 
 [Service]
 User=__BRAND__-desktop
 Group=__BRAND__-desktop
 Environment=KURA_STATE_DIR=/var/lib/__BRAND__/desktop
 ExecStart=/usr/lib/__BRAND__/__BRAND__-desktopd
-Restart=on-failure
+# Takes a renewed certificate without signing anybody out (ADR-044)
+ExecReload=/bin/kill -HUP $MAINPID
+# Always: a reload that reaches a desktop not yet ready for it, or one from
+# before 0.10, ends it without an error (ADR-044)
+Restart=always
 RestartSec=2
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE

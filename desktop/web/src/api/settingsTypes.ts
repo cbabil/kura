@@ -31,6 +31,12 @@ export interface Person {
   admin: boolean
 }
 
+/** GET /api/authority: Kura's own certificate authority (ADR-044). */
+export interface Authority {
+  /** The root certificate's SHA-256, as a device shows it once trusted. */
+  fingerprint: string
+}
+
 /** GET /api/settings (administrators). */
 export interface Settings {
   hostname: string

@@ -1,107 +1,16 @@
 #!/usr/bin/env bats
-# tests/shell/desktop-apps.bats — the App Catalog (ADR-032): the templates in
-# packages/os-desktop/catalog/ and packages/os-desktop/src/os-apps, the root
-# command that installs them.
+# tests/shell/desktop-apps.bats — the App Catalog (ADR-032):
+# packages/os-desktop/src/os-apps, the root command that installs the
+# templates. Their own rules are in catalog-templates.bats.
 
-REPO_ROOT="${BATS_TEST_DIRNAME}/../.."
-CATALOG="${REPO_ROOT}/packages/os-desktop/catalog"
 
 setup() {
     load test_helper
-    ROOT="${BATS_TEST_TMPDIR}/root"
-    CALLS="${BATS_TEST_TMPDIR}/calls"
-    mkdir -p "${ROOT}/usr/lib/kura" "${ROOT}/etc" "${ROOT}/srv"
-    cp -R "${CATALOG}" "${ROOT}/usr/lib/kura/catalog"
-    echo "Europe/Paris" > "${ROOT}/etc/timezone"
-    touch "${CALLS}"
-    local tmp="${BATS_TEST_TMPDIR}/apps.sh"
-    sed -e 's|__BRAND__|kura|g' -e '/^set -euo pipefail$/d' -e '/^main "\$@"$/d' \
-        "${REPO_ROOT}/packages/os-desktop/src/os-apps" > "${tmp}"
-    # shellcheck disable=SC1090
-    APPS_ROOT="${ROOT}" source "${tmp}"
-    ADMIN_GROUP="$(id -gn)"   # a group the test may give folders to
-    BUSY=""                   # ports something listens on
-    FAIL=""                   # a docker compose step that fails
-    TAKEN=""                  # names a project or container of the owner's has
-    OLD=""                    # apps still running under the old name kura-<id>
-    # ss -Hltnu "sport = :<port>": a line when the port is one of BUSY
-    ss() {
-        local asked="${*: -1}"
-        case " ${BUSY} " in *" ${asked##*:} "*) echo "LISTEN" ;; esac
-    }
-    # docker ps -aq --filter ...: a container id when the filter names one of
-    # TAKEN (any project or container) or OLD (a project kura-<id>)
-    docker() {
-        log_call docker "$@"
-        if [ "$1" = "ps" ]; then
-            local name
-            for name in ${TAKEN}; do case "$*" in *"=${name}"* | *"=^/${name}\$"*) echo "c0ffee" ;; esac; done
-            for name in ${OLD}; do case "$*" in *"project=kura-${name}"*) echo "0dd" ;; esac; done
-            return 0
-        fi
-        [ -z "${FAIL}" ] || case "$*" in *"${FAIL}"*) return 1 ;; esac
-    }
+    load apps_setup
+    apps_setup
 }
 
 env_of() { cat "${ROOT}/srv/apps/$1/.env"; }
-
-# ---- the templates ----
-
-@test "templates: each has a compose file and its facts, under its own name" {
-    local dir id
-    for dir in "${CATALOG}"/*/; do
-        id="$(basename "${dir}")"
-        [[ "${id}" =~ ^[a-z][a-z0-9-]{1,30}$ ]]
-        [ "$(jq -r .id "${dir}app.json")" = "${id}" ]
-        jq -e '(.name | length > 0) and (.version | test("^[0-9][0-9.]*$")) and (.port >= 1024) and (.port <= 65535)
-               and (.fixedPorts | type == "array") and (.shared | type == "array") and (.homepage | startswith("https://"))' \
-            "${dir}app.json" >/dev/null || { echo "bad facts: ${id}"; return 1; }
-        grep -qx "  ${id}:" "${dir}compose.yaml"
-        grep -qx "    container_name: ${id}" "${dir}compose.yaml"
-    done
-    [ "$(find "${CATALOG}" -mindepth 1 -maxdepth 1 -type d | wc -l)" -ge 6 ]
-}
-
-@test "templates: no two apps ask for the same port" {
-    local ports
-    ports="$(jq -r '.port, .fixedPorts[]' "${CATALOG}"/*/app.json | sort)"
-    [ -z "$(uniq -d <<< "${ports}")" ]
-}
-
-@test "templates: images are pinned, and the version shown is the image's" {
-    local file image version
-    for file in "${CATALOG}"/*/compose.yaml; do
-        [ "$(grep -c '^    image: ' "${file}")" -eq 1 ]
-        image="$(sed -n 's/^    image: //p' "${file}")"
-        [[ "${image}" =~ ^[a-z0-9./-]+:v?[0-9][0-9.]*$ ]] || { echo "not pinned: ${image}"; return 1; }
-        version="$(jq -r .version "$(dirname "${file}")/app.json")"
-        [ "${image##*:}" = "${version}" ] || [ "${image##*:}" = "v${version}" ]
-    done
-}
-
-@test "templates: nothing gives a container the host" {
-    local file
-    for file in "${CATALOG}"/*/compose.yaml; do
-        run grep -nE 'privileged|network_mode|pid:|ipc:|cap_add|devices:|docker\.sock|/var/run|/proc|/sys|/dev|userns_mode|security_opt: *\[' "${file}"
-        [ "$status" -ne 0 ] || { echo "${file}: ${output}"; return 1; }
-        grep -qx '      - no-new-privileges:true' "${file}"
-        grep -qx '    restart: unless-stopped' "${file}"
-    done
-}
-
-@test "templates: only the app's own data folder is mounted, and the chosen port is the one published" {
-    local file line fixed
-    for file in "${CATALOG}"/*/compose.yaml; do
-        while IFS= read -r line; do
-            [[ "${line}" =~ ^\$\{KURA_DATA\}/[a-z]+:/[a-z/]+(:ro)?$ ]] || { echo "${file}: mount ${line}"; return 1; }
-        done < <(sed -n '/^    volumes:/,$ s/^      - //p' "${file}")
-        [ "$(grep -c '"${KURA_PORT}:' "${file}")" -eq 1 ]
-        fixed="$(jq -r '[.fixedPorts[] | tostring] | join(" ")' "$(dirname "${file}")/app.json")"
-        while IFS= read -r line; do
-            case " ${fixed} " in *" ${line} "*) ;; *) echo "${file}: port ${line} is not in its facts"; return 1 ;; esac
-        done < <(sed -n 's/^      - "\([0-9]*\):.*/\1/p' "${file}")
-    done
-}
 
 # ---- install ----
 

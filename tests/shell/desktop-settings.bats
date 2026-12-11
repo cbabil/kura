@@ -47,9 +47,12 @@ secret() { printf '%s' "$1" > "${SECRET}"; }
     run main hostname attic-nas
     [ "$status" -eq 0 ]
     [ "$(config .hostname)" = '"attic-nas"' ]
-    [ ! -e "${ROOT}/var/lib/kura/desktop/tls.crt" ] && [ ! -e "${ROOT}/var/lib/kura/desktop/fingerprint" ]
+    # The authority's fingerprint stays; the certificate is replaced by its own
+    # command, which sees the name changed and tells the desktop (ADR-044)
+    [ -e "${ROOT}/var/lib/kura/desktop/tls.crt" ] && [ -e "${ROOT}/var/lib/kura/desktop/fingerprint" ]
     file_has "${CALLS}" "systemctl restart kura-config.service"
-    file_has "${CALLS}" "kura-desktop-cert.service"
+    file_has "${CALLS}" "systemctl restart kura-desktop-cert.service"
+    ! grep -q "try-restart kura-desktopd" "${CALLS}"
 }
 
 @test "hostname: only a plain name is accepted" {

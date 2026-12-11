@@ -1,0 +1,12 @@
+{
+  "id": "ntfy",
+  "name": "ntfy",
+  "version": "2.38.3",
+  "port": 8090,
+  "fixedPorts": [],
+  "shared": [],
+  "homepage": "https://ntfy.sh",
+  "category": "tools",
+  "memoryMb": 128,
+  "https": true
+}

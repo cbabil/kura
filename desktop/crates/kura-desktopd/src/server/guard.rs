@@ -166,6 +166,7 @@ mod tests {
             (vec![("host", "kura.local"), ("origin", "https://KURA.local")], &uri, true),
             (vec![("host", "kura.local:8443"), ("origin", "https://kura.local:8443")], &uri, true),
             (vec![("host", "kura.local"), ("origin", "http://kura.local")], &uri, false),
+            (vec![("host", "kura.local"), ("origin", "https://kura.local:30443")], &uri, false),
             (vec![("host", "kura.local"), ("origin", "https://evil.example")], &uri, false),
             (vec![("host", "kura.local"), ("origin", "null")], &uri, false),
             (vec![("host", "kura.local")], &uri, false),

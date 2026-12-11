@@ -1,15 +1,13 @@
 /** One app of the catalog: what it is, whether it is installed, and what can be done with it. */
 import { Box, Button, Link } from '@mui/material'
 import type { CatalogApp } from '../../api'
-import { useI18n, type MessageKey } from '../../i18n'
+import { hasMessage, useI18n } from '../../i18n'
+import { useSystem } from '../../shell/DesktopData'
 import { colors } from '../../theme'
 import { Card, Dot } from '../parts'
+import { CatalogIcon } from './CatalogIcon'
 
-/** What each shipped app is, in a sentence. An app without one shows its name only. */
-const BLURBS: Record<string, MessageKey> = {
-  'adguard-home': 'catalog.blurb.adguard-home', gitea: 'catalog.blurb.gitea', 'home-assistant': 'catalog.blurb.home-assistant',
-  jellyfin: 'catalog.blurb.jellyfin', syncthing: 'catalog.blurb.syncthing', 'uptime-kuma': 'catalog.blurb.uptime-kuma',
-}
+const MIB = 1024 * 1024
 
 interface Props {
   app: CatalogApp
@@ -18,21 +16,47 @@ interface Props {
   onInstall(): void
   onUpdate(): void
   onRemove(): void
+  onSignIn(): void
 }
 
-export function AppCard({ app, busy, onInstall, onUpdate, onRemove }: Props) {
-  const { t } = useI18n()
+export function AppCard({ app, busy, onInstall, onUpdate, onRemove, onSignIn }: Props) {
+  const { t, format } = useI18n()
+  const system = useSystem()
   const { installed } = app
   const outdated = installed !== null && installed.version !== app.version
-  const blurb = BLURBS[app.id]
+  /** What the app is, in a sentence. An app without one shows its name only. */
+  const blurb = `catalog.blurb.${app.id}`
+  /**
+   * A warning about a sign-in everybody knows. Not for an app whose first
+   * password Kura makes, unless it was installed before Kura made one.
+   */
+  const hint = `catalog.hint.${app.id}`
+  const published = app.signIn === undefined || (installed !== null && !installed.hasSignIn)
+  const needs = app.memoryMb * MIB
+  const plain = installed ? `http://${location.hostname}:${installed.port}` : ''
+  const short = system !== null && needs > system.memTotal
   return (
     <Card sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
       <Box role="listitem" aria-label={app.name} sx={{ display: 'flex', flexDirection: 'column', gap: 1, flex: 1 }}>
-        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
-          <Box sx={{ fontWeight: 600, fontSize: 15 }}>{app.name}</Box>
-          <Box sx={{ marginInlineStart: 'auto', fontSize: 12, color: 'text.secondary' }}>{t('catalog.version', { version: app.version })}</Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+          <CatalogIcon id={app.id} name={app.name} size={40} />
+          <Box sx={{ minWidth: 0 }}>
+            <Box sx={{ fontWeight: 600, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{app.name}</Box>
+            <Box sx={{ fontSize: 12, color: 'text.secondary' }}>
+              {t(`catalog.category.${app.category}`)} · {t('catalog.version', { version: app.version })}
+            </Box>
+          </Box>
         </Box>
-        {blurb && <Box sx={{ fontSize: 12.5, color: 'text.secondary', flex: 1 }}>{t(blurb)}</Box>}
+        <Box sx={{ fontSize: 12.5, color: 'text.secondary', flex: 1 }}>
+          {hasMessage(blurb) && t(blurb)}{published && hasMessage(hint) && ` ${t(hint)}`}
+        </Box>
+        {app.memoryMb > 0 && (
+          <Box sx={{ fontSize: 12.5, color: short ? colors.warning : 'text.secondary' }}>
+            {short
+              ? t('catalog.needsMore', { size: format.bytes(needs), total: format.bytes(system.memTotal) })
+              : t('catalog.needs', { size: format.bytes(needs) })}
+          </Box>
+        )}
         <Box sx={{ fontSize: 12.5 }}>
           <Dot color={installed ? colors.success : 'text.disabled'} />
           {installed ? t('catalog.installed', { port: installed.port }) : t('catalog.notInstalled')}
@@ -41,10 +65,13 @@ export function AppCard({ app, busy, onInstall, onUpdate, onRemove }: Props) {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap' }}>
           {installed ? (
             <>
-              {/* The app's own page, on its own port: plain HTTP unless the app is set up otherwise. */}
-              <Button size="small" variant="contained" component="a" href={`http://${location.hostname}:${installed.port}`} target="_blank" rel="noopener noreferrer">
+              {/* The app's page: over HTTPS through Kura's proxy when it has a port there (ADR-045), else on its own port. */}
+              <Button size="small" variant="contained" component="a" href={installed.tlsPort ? `https://${location.hostname}:${installed.tlsPort}` : plain} target="_blank" rel="noopener noreferrer">
                 {t('catalog.open')}
               </Button>
+              {/* Its own port stays, for a TV or a phone app that cannot trust Kura's certificate. */}
+              {installed.tlsPort && <Button size="small" component="a" href={plain} target="_blank" rel="noopener noreferrer">{t('catalog.openPlain')}</Button>}
+              {installed.hasSignIn && <Button size="small" onClick={onSignIn}>{t('catalog.signIn')}</Button>}
               {outdated && <Button size="small" disabled={busy} onClick={onUpdate}>{t('catalog.update')}</Button>}
               <Button size="small" color="error" disabled={busy} onClick={onRemove}>{t('catalog.remove')}</Button>
             </>

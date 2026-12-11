@@ -1,0 +1,33 @@
+name: App Catalog images
+
+# Only when a template changes: every pinned image must be in its registry,
+# with a build for the PC (amd64) and for the Raspberry Pi 5 (arm64).
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - 'packages/os-desktop/catalog/**'
+      - 'scripts/catalog-check.sh'
+      - '.github/workflows/catalog.yml'
+  pull_request:
+    branches:
+      - master
+    paths:
+      - 'packages/os-desktop/catalog/**'
+      - 'scripts/catalog-check.sh'
+      - '.github/workflows/catalog.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Ask the registries for every pinned image
+        run: make catalog-check

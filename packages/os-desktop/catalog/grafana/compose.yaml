@@ -1,0 +1,17 @@
+# Grafana, as Kura's App Catalog installs it (ADR-032, ADR-042). The KURA_
+# values come from the .env beside this file; images are pinned and move
+# with Kura's releases.
+services:
+  grafana:
+    image: grafana/grafana:13.3.2
+    container_name: grafana
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${KURA_TZ}
+      GF_SECURITY_ADMIN_PASSWORD: ${KURA_SECRET_ADMIN}
+    ports:
+      - "${KURA_PORT}:3000/tcp"
+    volumes:
+      - ${KURA_DATA}/data:/var/lib/grafana

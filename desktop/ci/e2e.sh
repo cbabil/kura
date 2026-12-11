@@ -27,7 +27,7 @@ cleanup() {
     docker rm -f kura-e2e >/dev/null 2>&1 || true
     sudo systemctl stop kura-job-update.service >/dev/null 2>&1 || true
     sudo userdel -r kura-e2e-new >/dev/null 2>&1 || true
-    sudo rm -rf /usr/lib/kura/kura-settings /usr/lib/kura/kura-settings-screens /usr/lib/kura/kura-apps /usr/lib/kura/catalog /usr/lib/kura/kura-agent /run/kura-helper
+    sudo rm -rf /usr/lib/kura/kura-settings /usr/lib/kura/kura-settings-screens /usr/lib/kura/kura-apps /usr/lib/kura/kura-apps-files /usr/lib/kura/catalog /usr/lib/kura/kura-agent /run/kura-helper
     sudo systemctl reset-failed kura-job-update.service >/dev/null 2>&1 || true
     sudo pkill -f "${bin}/kura-helper" || true
     sudo pkill -f "${bin}/kura-desktopd" || true
@@ -53,6 +53,7 @@ sed -e 's/__BRAND__/kura/g' ../packages/os-desktop/src/os-settings-screens | sud
 sudo install -d -m 0700 /run/kura-helper
 # The App Catalog: its root command and templates
 sed -e 's/__BRAND__/kura/g' ../packages/os-desktop/src/os-apps | sudo install -D -m 0755 /dev/stdin /usr/lib/kura/kura-apps
+sed -e 's/__BRAND__/kura/g' ../packages/os-desktop/src/os-apps-files | sudo install -D -m 0644 /dev/stdin /usr/lib/kura/kura-apps-files
 sudo cp -R ../packages/os-desktop/catalog /usr/lib/kura/catalog
 # The file agent, which systemd runs as the signed-in user
 sudo install -m 0755 "${bin}/kura-agent" /usr/lib/kura/kura-agent

@@ -170,10 +170,26 @@ link() { echo "${PKG_ROOT}/etc/systemd/system/$1.wants/$2"; }
     units_list "multi-user.target kura-firstboot.service"
     mkdir -p "${PKG_ROOT}/run/systemd/system"
     systemctl() { echo "systemctl $*" >> "${BATS_TEST_TMPDIR}/systemctl"; }
+    printf '#!/bin/sh\necho asked > "%s/proxy-conf"\nexit 1\n' "${BATS_TEST_TMPDIR}" > "${PKG_ROOT}/usr/lib/kura/kura-proxy-conf"
+    chmod +x "${PKG_ROOT}/usr/lib/kura/kura-proxy-conf"
     run kura_configure 0.5.9
     [ "$status" -eq 0 ]
     file_has "${BATS_TEST_TMPDIR}/systemctl" "systemctl daemon-reload"
-    file_has "${BATS_TEST_TMPDIR}/systemctl" "systemctl try-restart kura-helper.service kura-desktopd.service kura-issue.service"
+    file_has "${BATS_TEST_TMPDIR}/systemctl" "systemctl try-restart kura-helper.service kura-issue.service"
+    # The certificate moves to Kura's authority before the desktop restarts,
+    # and is looked at weekly from now on (ADR-044). The desktop that ran
+    # is started again whatever became of it: the certificate's command
+    # asks it to reload, and one from before 0.10 dies of that.
+    grep -n "" "${BATS_TEST_TMPDIR}/systemctl" > "${BATS_TEST_TMPDIR}/numbered"
+    local asked cert desktop
+    asked="$(grep "systemctl is-active --quiet kura-desktopd.service" "${BATS_TEST_TMPDIR}/numbered" | cut -d: -f1)"
+    cert="$(grep "systemctl restart kura-desktop-cert.service" "${BATS_TEST_TMPDIR}/numbered" | cut -d: -f1)"
+    desktop="$(grep "systemctl restart kura-desktopd.service" "${BATS_TEST_TMPDIR}/numbered" | cut -d: -f1)"
+    [ -n "${asked}" ] && [ "${asked}" -lt "${cert}" ] && [ "${cert}" -lt "${desktop}" ]
+    file_has "${BATS_TEST_TMPDIR}/systemctl" "systemctl start kura-desktop-cert.timer"
+    # The proxy's configuration is written again from this version's fixed
+    # part (ADR-045), after its certificate is there
+    [ "$(cat "${BATS_TEST_TMPDIR}/proxy-conf")" = "asked" ]
     # avahi takes Kura's settings (its drop-in came with this package)
     file_has "${BATS_TEST_TMPDIR}/systemctl" "systemctl try-restart avahi-daemon.service"
     # smartd starts under Kura's drop-in, also where it had failed (ADR-039)
@@ -185,6 +201,11 @@ link() { echo "${PKG_ROOT}/etc/systemd/system/$1.wants/$2"; }
     [ "$status" -eq 0 ]
     run grep -c "systemctl restart smartmontools.service" "${BATS_TEST_TMPDIR}/systemctl"
     [ "$output" = "0" ]
+    # ...and a desktop that did not run is not started by an upgrade
+    rm "${BATS_TEST_TMPDIR}/systemctl"
+    systemctl() { echo "systemctl $*" >> "${BATS_TEST_TMPDIR}/systemctl"; [ "$1" != is-active ]; }
+    run kura_configure 0.5.9
+    ! grep -q "restart kura-desktopd.service" "${BATS_TEST_TMPDIR}/systemctl"
     # the rest (hardening, new units) takes effect at the next start: say so
     [ -e "${PKG_ROOT}/run/reboot-required" ]
 }

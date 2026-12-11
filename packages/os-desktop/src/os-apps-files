@@ -1,0 +1,136 @@
+#!/bin/bash
+# __BRAND__-apps-files — what __BRAND__-apps writes for an app in
+# /srv/apps/<id>/, sourced by it: the folders the app keeps its data in, the
+# .env its compose file reads, the passwords Kura makes for it (ADR-042), and
+# the note that an app started with the first password Kura made (ADR-043).
+
+SECRET_RE='^[A-Z][A-Z0-9_]{0,30}$'
+ZONE_RE='^[A-Za-z0-9][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+){0,2}$'
+
+# make_folders <id>: the app's folder and its data folder, the folders the
+# administrators fill themselves, and, for an app that does not run as root,
+# each folder its compose file mounts, given to the user it runs as. A
+# data folder that is already there is left as it is, mode and owner too:
+# an update does not undo what the owner set.
+make_folders() {
+    local id="$1" from="${CATALOG}/$1" folder owner
+    # What an app keeps (its database, its secrets) is for root and the
+    # administrators, not for every account on the server
+    install -d -m 0755 "${APPS}/${id}"
+    # install -d would give a folder that is there its mode and group again
+    [ -d "${APPS}/${id}/data" ] || install -d -m 0750 -g "${ADMIN_GROUP}" "${APPS}/${id}/data"
+    for folder in $(jq -r '.shared[]' "${from}/app.json"); do
+        [ -d "${APPS}/${id}/data/${folder}" ] || install -d -m 2775 -g "${ADMIN_GROUP}" "${APPS}/${id}/data/${folder}"
+    done
+    owner="$(jq -r '.dataOwner // empty' "${from}/app.json")"
+    [ -n "${owner}" ] || return 0
+    for folder in $(grep -o '\${KURA_DATA}/[a-z][a-z]*' "${from}/compose.yaml" | sed 's|.*/||' | sort -u); do
+        [ -e "${APPS}/${id}/data/${folder}" ] && continue
+        install -d -m 0750 "${APPS}/${id}/data/${folder}"
+        chown "${owner}:${owner}" "${APPS}/${id}/data/${folder}"
+    done
+}
+
+# The ports HTTPS for apps hands out (ADR-045): below the ones Linux uses
+# for outgoing connections, and the range the firewall opens to the home
+# network (lib/firewall.sh)
+TLS_FIRST=30443
+TLS_LAST=30542
+
+# tls_range <port>: it is one of them
+tls_range() { [[ "$1" =~ ^[0-9]{5}$ ]] && [ "$1" -ge "${TLS_FIRST}" ] && [ "$1" -le "${TLS_LAST}" ]; }
+
+# tls_port <id>: the app's HTTPS port, for a template that says "https":
+# the one it has (the proxy listens on it, so it is not asked whether it is
+# free), else the first no other app has and nothing listens on. Nothing
+# for other templates, and a warning when none is left.
+tls_port() {
+    local id="$1" had used port
+    [ "$(jq -r '.https == true' "${CATALOG}/${id}/app.json")" = "true" ] || return 0
+    had="$(sed -n 's/^KURA_TLS_PORT=//p' "${APPS}/${id}/.env" 2> /dev/null | head -n 1)"
+    if tls_range "${had}"; then
+        echo "${had}"
+        return 0
+    fi
+    used=" $(cat "${APPS}"/*/.env 2> /dev/null | sed -n 's/^KURA_TLS_PORT=//p' | tr '\n' ' ')"
+    for ((port = TLS_FIRST; port <= TLS_LAST; port++)); do
+        case "${used}" in *" ${port} "*) continue ;; esac
+        port_free "${port}" || continue
+        echo "${port}"
+        return 0
+    done
+    echo "WARNING: no HTTPS port is left; ${id} answers on its own port only" >&2
+}
+
+# write_env <id> <port> [https port]: the values the compose file takes,
+# and the port the proxy answers for the app on
+write_env() {
+    local id="$1" zone=""
+    read -r zone < "${ROOT}/etc/timezone" 2>/dev/null || true
+    [[ "${zone}" =~ ${ZONE_RE} ]] || zone="UTC"
+    {
+        echo "KURA_PORT=$2"
+        echo "KURA_DATA=/srv/apps/${id}/data"
+        echo "KURA_TZ=${zone}"
+        echo "KURA_VERSION=$(jq -r .version "${CATALOG}/${id}/app.json" | head -n 1)"
+        [ -z "${3:-}" ] || echo "KURA_TLS_PORT=$3"
+    } > "${APPS}/${id}/.env.new"
+    mv "${APPS}/${id}/.env.new" "${APPS}/${id}/.env"
+}
+
+# check_facts <id>: what this script takes from the app's facts is what it
+# should be; fails otherwise, before anything is written
+check_facts() {
+    local facts="${CATALOG}/$1/app.json" word
+    [[ "$(jq -r .version "${facts}")" =~ ^[0-9][0-9.]*$ ]] || fail "not a version in the template"
+    [[ "$(jq -r '.dataOwner // 1000' "${facts}")" =~ ^[1-9][0-9]{0,4}$ ]] || fail "not a user's number in the template"
+    while IFS= read -r word; do
+        [ -z "${word}" ] || [[ "${word}" =~ ^[a-z]+$ ]] || fail "not a folder name in the template"
+    done < <(jq -r '.shared[]' "${facts}")
+    while IFS= read -r word; do
+        [ -z "${word}" ] || [[ "${word}" =~ ${SECRET_RE} ]] || fail "not a secret's name in the template"
+    done < <(jq -r '(.secrets // [])[]' "${facts}")
+    jq -e '. as $f | .signIn as $s | $s == null or (($s.user | type == "string" and test("^[A-Za-z0-9._@-]{1,64}$"))
+        and ($s.secret | IN(($f.secrets // [])[])))' "${facts}" > /dev/null || fail "not a sign-in in the template"
+    ! grep -qsvE '^KURA_SECRET_[A-Z][A-Z0-9_]*=[0-9a-f]+$' "${APPS}/$1/secrets.env" ||
+        fail "/srv/apps/$1/secrets.env holds what Kura did not write"
+}
+
+# make_secrets <id>: a password for each name the app's facts list and
+# secrets.env does not have yet. The file is root's alone and stays with the
+# data: an app installed again still opens its database.
+make_secrets() {
+    local id="$1" file="${APPS}/$1/secrets.env" name
+    for name in $(jq -r '(.secrets // [])[]' "${CATALOG}/${id}/app.json"); do
+        [ -f "${file}" ] || install -m 0600 /dev/null "${file}"
+        chmod 0600 "${file}"
+        grep -qs "^KURA_SECRET_${name}=" "${file}" ||
+            echo "KURA_SECRET_${name}=$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')" >> "${file}"
+    done
+}
+
+# fresh_data <id>: the app has kept nothing yet: no data folder, or no file
+# in it (the slash looks into a folder kept elsewhere through a link).
+# Asked before the folders are made.
+fresh_data() { [ -z "$(find "${APPS}/$1/data/" -type f -print -quit 2> /dev/null)" ]; }
+
+# unmark_stale <id>: takes the note away when the password it stands for is
+# gone, so a new one the data never saw is not shown. Before make_secrets.
+unmark_stale() {
+    local name
+    name="$(jq -r '.signIn.secret // empty' "${CATALOG}/$1/app.json")"
+    if [ -z "${name}" ] || ! grep -qs "^KURA_SECRET_${name}=" "${APPS}/$1/secrets.env"; then
+        rm -f "${APPS:?}/${1:?}/first-sign-in"
+    fi
+}
+
+# mark_sign_in <id>: notes that the app started on no data with the first
+# password Kura made (ADR-043), so that password is the one to show. The
+# note stays with the data; an app installed over data it had gets none.
+mark_sign_in() {
+    jq -e '.signIn' "${CATALOG}/$1/app.json" > /dev/null || return 0
+    install -m 0600 /dev/null "${APPS}/$1/first-sign-in"
+}
+
+# forget <id>: takes the app's own two files away; its data stays
+forget() { rm -f "${APPS:?}/${1:?}/compose.yaml" "${APPS:?}/${1:?}/.env"; }

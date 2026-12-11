@@ -1,0 +1,14 @@
+{
+  "id": "kavita",
+  "name": "Kavita",
+  "version": "0.9.1",
+  "port": 5000,
+  "fixedPorts": [],
+  "shared": [
+    "library"
+  ],
+  "homepage": "https://www.kavitareader.com",
+  "category": "media",
+  "memoryMb": 512,
+  "https": true
+}

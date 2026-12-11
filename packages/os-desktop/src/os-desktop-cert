@@ -1,20 +1,40 @@
 #!/bin/bash
-# os-desktop-cert — the desktop's own HTTPS certificate (ADR-023), made once.
+# os-desktop-cert — the desktop's HTTPS certificate, signed by Kura's own
+# authority (ADR-044; os-desktop-ca, beside this file).
 #
 # Usage: os-desktop-cert <state-dir> [owner]
 #
-# Writes <state-dir>/tls.key (0600), tls.crt (ECDSA P-256, 10 years, for
-# <host>.local, <host> and localhost) and fingerprint (SHA-256, as openssl
-# prints it), which the login screen shows so the owner can check the
-# browser's warning against it. An existing certificate is kept. The host
-# name comes from `hostname`, or DESKTOP_HOSTNAME in tests.
+# Makes the authority in <state-dir>/../ca if there is none, then writes
+# <state-dir>/tls.key (0600) and tls.crt (ECDSA P-256, 397 days, for
+# <host>.local and localhost, with the intermediate after it), fingerprint
+# (its SHA-256, which the console shows so the owner can check a browser's
+# warning against it), ca.crt (the root, which the desktop hands out) and
+# ca-fingerprint (the root's SHA-256, shown beside the download).
+#
+# The proxy that gives apps HTTPS (ADR-045) has a certificate of its own,
+# for the same names, in <state-dir>/../proxy: root's alone, since root
+# reads it there and <state-dir> is the server's.
+#
+# Safe to run at any time, and run every week: a new certificate is made
+# only when there is none, when this authority did not sign it, when it is
+# for another host name, or when fewer than 30 days are left. The desktop
+# is then told to take it. The host name comes from `hostname`, or
+# DESKTOP_HOSTNAME in tests.
 
 set -euo pipefail
 
 STATE="${1:?Usage: $0 <state-dir> [owner]}"
 OWNER="${2:-}"
+BRAND="__BRAND__"
+BRAND_NAME="__BRAND_NAME__"
+CA="$(dirname "${STATE}")/ca"
+PROXY="$(dirname "${STATE}")/proxy"
 HOST_RE='^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$'
-DAYS=3650
+DAYS="${DESKTOP_CERT_DAYS:-397}"   # Apple's limit is 825; shorter in tests
+RENEW_SECONDS=$((30 * 86400))
+
+# shellcheck source=packages/os-desktop/src/os-desktop-ca
+source "${0%-cert}-ca"
 
 host="${DESKTOP_HOSTNAME:-$(hostname)}"
 if ! [[ "${host}" =~ ${HOST_RE} ]]; then
@@ -22,30 +42,117 @@ if ! [[ "${host}" =~ ${HOST_RE} ]]; then
     exit 1
 fi
 
-if [ -s "${STATE}/tls.crt" ] && [ -s "${STATE}/tls.key" ]; then
-    echo "Desktop certificate already present; kept."
-    exit 0
-fi
+# Nothing is made in ${STATE}: the folder is the server's, which runs
+# without rights, and root must not follow what a server gone wrong may
+# have put there. Files are made in ${STAGE}, root's alone and on the same
+# disk, and only moved in. ${SCRATCH} is where os-desktop-ca makes the
+# root's key.
+STAGE=""
+SCRATCH=""
+trap 'rm -rf "${STAGE}" "${SCRATCH}"' EXIT
+# GNU's and BSD's way to say: replace that name, never go through a link
+if mv --version 2> /dev/null | grep -q GNU; then MV=(mv -fT); else MV=(mv -fh); fi
 
+# give <file...>: to the server, where there is one to give them to
+give() { [ -z "${OWNER}" ] || chown "${OWNER}:${OWNER}" "$@"; }
+
+# plain <name>: what the desktop's folder has under that name is a file,
+# not a link or anything else
+plain() { [ -f "${STATE}/$1" ] && [ ! -L "${STATE}/$1" ]; }
+
+# place <name> <mode>: moves the staged file of that name into the
+# desktop's folder, as the server's, in place of whatever was there
+place() {
+    chmod "$2" "${STAGE}/$1"
+    give "${STAGE}/$1"
+    # A folder under that name cannot be replaced by a file; a link to one
+    # is taken away as the link it is
+    if [ -d "${STATE}/$1" ]; then rm -rf "${STATE:?}/${1:?}"; fi
+    "${MV[@]}" "${STAGE}/$1" "${STATE}/$1"
+}
+
+# sha256_of <certificate>: its fingerprint, as openssl prints it
+sha256_of() { openssl x509 -in "$1" -noout -fingerprint -sha256 | cut -d= -f2; }
+
+# sound <folder>: the certificate there is this authority's, for this host,
+# has a month left, and the key beside it is its own
+sound() {
+    [ -s "$1/tls.crt" ] && ca_signed "$1/tls.crt" &&
+        openssl x509 -in "$1/tls.crt" -noout -checkhost "${host}.local" 2> /dev/null | grep -q "does match" &&
+        openssl x509 -in "$1/tls.crt" -noout -checkend "${RENEW_SECONDS}" > /dev/null &&
+        [ "$(openssl x509 -in "$1/tls.crt" -noout -pubkey 2> /dev/null)" = "$(openssl pkey -in "$1/tls.key" -pubout 2> /dev/null)" ]
+}
+
+# good: the desktop's certificate is sound, and a plain file
+good() { plain tls.crt && plain tls.key && sound "${STATE}"; }
+
+# leaf <name>: a key and a certificate for this host in ${STAGE}, as
+# <name>.key, <name>.leaf (the certificate alone) and <name>.crt (with the
+# intermediate after it: a browser has only the root)
+leaf() {
+    (umask 077 && openssl req -new "${EC[@]}" -keyout "${STAGE}/$1.key" -out "${STAGE}/$1.csr" -subj "/CN=${host}.local" 2> /dev/null) &&
+        ca_sign "${STAGE}/$1.csr" "${STAGE}/ext" "${DAYS}" "${STAGE}/$1.leaf" &&
+        cat "${STAGE}/$1.leaf" "${CA}/intermediate.crt" > "${STAGE}/$1.crt"
+}
+
+# proxy_cert: the proxy's certificate, in root's own folder; the proxy
+# takes a new one if it runs
+proxy_cert() {
+    install -d -m 0700 "${PROXY}" || return 1
+    ! sound "${PROXY}" || return 0
+    leaf proxy && chmod 0600 "${STAGE}/proxy.key" && chmod 0644 "${STAGE}/proxy.crt" &&
+        "${MV[@]}" "${STAGE}/proxy.key" "${PROXY}/tls.key" &&
+        "${MV[@]}" "${STAGE}/proxy.crt" "${PROXY}/tls.crt" || return 1
+    echo "Certificate for the apps' HTTPS made."
+    systemctl --no-block try-reload-or-restart "${BRAND}-proxy.service" 2> /dev/null || true
+}
+
+# publish: the root and its fingerprint, where the server reads them
+publish() {
+    sha256_of "${CA}/root.crt" > "${STAGE}/ca-fingerprint"
+    if plain ca.crt && plain ca-fingerprint && cmp -s "${CA}/root.crt" "${STATE}/ca.crt" &&
+        cmp -s "${STAGE}/ca-fingerprint" "${STATE}/ca-fingerprint"; then
+        return 0
+    fi
+    cp "${CA}/root.crt" "${STAGE}/ca.crt"
+    place ca.crt 0644
+    place ca-fingerprint 0644
+}
+
+if ! ca_present; then
+    if [ -e "${CA}/root.crt" ] || [ -e "${CA}/intermediate.crt" ] || [ -e "${CA}/intermediate.key" ]; then
+        echo "WARNING: the certificate authority lost a part and is made again: every device has to trust the new one" >&2
+    fi
+    ca_make "${host}"
+fi
 # The server's own folder, whoever made it (tmpfiles.conf does at boot; made
 # here by root, 0750 would shut the server out of its certificate)
 install -d -m 0750 "${STATE}"
-[ -z "${OWNER}" ] || chown "${OWNER}:${OWNER}" "${STATE}"
-tmp=$(mktemp -d "${STATE}/.cert.XXXXXX")
-trap 'rm -rf "${tmp}"' EXIT
-
-(umask 077 && openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes \
-    -keyout "${tmp}/tls.key" -out "${tmp}/tls.crt" -days "${DAYS}" \
-    -subj "/CN=${host}.local" \
-    -addext "subjectAltName=DNS:${host}.local,DNS:${host},DNS:localhost" \
-    -addext "extendedKeyUsage=serverAuth" 2>/dev/null)
-openssl x509 -in "${tmp}/tls.crt" -noout -fingerprint -sha256 | cut -d= -f2 > "${tmp}/fingerprint"
-chmod 0600 "${tmp}/tls.key"
-chmod 0644 "${tmp}/tls.crt" "${tmp}/fingerprint"
-if [ -n "${OWNER}" ]; then
-    chown "${OWNER}:${OWNER}" "${tmp}/tls.key" "${tmp}/tls.crt" "${tmp}/fingerprint"
+give "${STATE}"
+STAGE="$(mktemp -d "${CA}/.stage.XXXXXX")"
+publish
+cat > "${STAGE}/ext" <<EXT
+basicConstraints = critical, CA:FALSE
+keyUsage = critical, digitalSignature
+extendedKeyUsage = serverAuth
+subjectAltName = DNS:${host}.local, DNS:localhost
+authorityKeyIdentifier = keyid
+EXT
+if good; then
+    echo "Desktop certificate still good; kept."
+else
+    leaf tls
+    sha256_of "${STAGE}/tls.leaf" > "${STAGE}/fingerprint"
+    # The certificate last. Cut off between the two, the key is not the old
+    # certificate's, and the next run makes both again
+    place tls.key 0600
+    place fingerprint 0644
+    place tls.crt 0644
+    echo "Desktop certificate made for ${host}.local."
+    # A running desktop takes it without signing anybody out; one still
+    # starting reads it when it does. Not waited for: at boot the desktop
+    # waits for this.
+    systemctl --no-block try-reload-or-restart "${BRAND}-desktopd.service" 2> /dev/null || true
 fi
-# The certificate last: its presence is the unit's "done" condition
-mv "${tmp}/tls.key" "${tmp}/fingerprint" "${STATE}/"
-mv "${tmp}/tls.crt" "${STATE}/"
-echo "Desktop certificate made for ${host}.local."
+# After the desktop's, which does not wait on it or fail with it
+proxy_cert || echo "WARNING: no certificate for the apps' HTTPS was made; the next run tries again" >&2

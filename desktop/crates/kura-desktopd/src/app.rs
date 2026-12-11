@@ -42,6 +42,8 @@ pub enum StartError {
 /// # Errors
 /// See [`StartError`].
 pub async fn run(config: Config) -> Result<(), StartError> {
+    // Before anything that takes time: a SIGHUP nobody listens for ends the process
+    let hangups = renew::hangups();
     let root = SysRoot::new(&config.root);
     let helper = helper().await?;
     let hub = StatsHub::new();
@@ -57,11 +59,16 @@ pub async fn run(config: Config) -> Result<(), StartError> {
         Some(usage) => tracing::info!("memory: {usage}; stopping at 90%"),
         None => tracing::info!("no memory limit to watch"),
     }
-    within_budget(serve(config, listener, state), budget::exceeded(root, budget::CHECK_EVERY)).await
+    within_budget(serve(config, listener, state, hangups), budget::exceeded(root, budget::CHECK_EVERY)).await
 }
 
 /// Serves `state` on `listener`: HTTPS, or plain HTTP in development.
-async fn serve(config: Config, listener: TcpListener, mut state: AppState) -> Result<(), StartError> {
+async fn serve(
+    config: Config,
+    listener: TcpListener,
+    mut state: AppState,
+    hangups: renew::Hangups,
+) -> Result<(), StartError> {
     if config.http {
         state.scheme = "http";
         return serve_http(listener, router(Arc::new(state))).await;
@@ -70,6 +77,8 @@ async fn serve(config: Config, listener: TcpListener, mut state: AppState) -> Re
     let tls = RustlsConfig::from_pem_file(&crt, &key)
         .await
         .map_err(|e| StartError::Tls(crt.display().to_string(), key.display().to_string(), e))?;
+    #[cfg(unix)]
+    tokio::spawn(renew::on_hangup(hangups, tls.clone(), crt, key));
     serve_tls(listener, tls, router(Arc::new(state))).await
 }
 
@@ -173,6 +182,8 @@ pub fn install_crypto() {
     // An error means a provider is already installed, which is fine.
     let _ = rustls::crypto::ring::default_provider().install_default();
 }
+
+mod renew;
 
 #[cfg(test)]
 mod tests;

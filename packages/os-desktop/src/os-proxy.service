@@ -1,0 +1,32 @@
+[Unit]
+Description=__BRAND_NAME__ HTTPS for apps
+Documentation=https://github.com/cbabil/kura
+# Only while an app has HTTPS: __BRAND__-proxy-conf writes this file then,
+# and takes it away with the last such app
+ConditionPathExists=/var/lib/__BRAND__/proxy/nginx.conf
+ConditionPathExists=/var/lib/__BRAND__/proxy/tls.crt
+After=network.target __BRAND__-desktop-cert.service
+Wants=__BRAND__-desktop-cert.service
+
+[Service]
+Type=exec
+ExecStartPre=/usr/sbin/nginx -t -q -c /var/lib/__BRAND__/proxy/nginx.conf
+ExecStart=/usr/sbin/nginx -c /var/lib/__BRAND__/proxy/nginx.conf -g "daemon off;"
+ExecReload=/usr/sbin/nginx -t -q -c /var/lib/__BRAND__/proxy/nginx.conf
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+MemoryMax=192M
+# Root only to read its key and open its ports; the workers are www-data
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ReadWritePaths=/run -/var/lib/nginx -/var/log/nginx
+
+[Install]
+WantedBy=multi-user.target

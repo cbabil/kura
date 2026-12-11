@@ -1,0 +1,12 @@
+{
+  "id": "memos",
+  "name": "Memos",
+  "version": "26.11.3",
+  "port": 5230,
+  "fixedPorts": [],
+  "shared": [],
+  "homepage": "https://www.usememos.com",
+  "category": "tools",
+  "memoryMb": 256,
+  "https": true
+}

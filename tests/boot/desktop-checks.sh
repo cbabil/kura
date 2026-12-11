@@ -35,6 +35,15 @@ desktop_cert_matches() {
 # ...and the login screen shows it (kura-issue redraws within a minute)
 desktop_cert_shown() { [ -n "${DESKTOP_FP}" ] && ssh_run "grep -qF 'SHA-256 ${DESKTOP_FP:0:11}' /etc/issue"; }
 
+# A client that trusts only the certificate Kura hands out gets the page
+# with no warning (ADR-044): the chain served leads to that root
+desktop_cert_trusted() {
+    local ca="${OUT}/kura-ca.crt"
+    curl -sk --max-time 10 -o "${ca}" "${DESKTOP_URL}/ca.crt" && grep -q "BEGIN CERTIFICATE" "${ca}" &&
+        curl -s --max-time 10 --cacert "${ca}" --resolve "localhost:${HTTPS_PORT}:127.0.0.1" \
+            "https://localhost:${HTTPS_PORT}/" | grep -q '<div id="root">'
+}
+
 # Sign-in with the login user's password (PAM, even where SSH refuses
 # passwords), then the session cookie names the user
 desktop_signin() {

@@ -118,7 +118,7 @@ export function createMockApi(): Api {
     ...createMockApps(() => user, system.hostname),
     ...createMockSettings(() => user, system.hostname, MOCK_PASSWORD),
     ...createMockFiles(),
-    ...createMockCatalog(() => user),
+    ...createMockCatalog(() => user, MOCK_PASSWORD),
     ...createMockDrives(() => user),
     browser: () => new MockVncChannel(),
     async browserStop() {},

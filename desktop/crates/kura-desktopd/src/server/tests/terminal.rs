@@ -52,6 +52,9 @@ async fn the_upgrade_needs_this_origin_a_session_and_a_shell() {
     let path = "/api/terminal";
     assert_eq!(connect_to(addr, path, None, Some(&cookie)).await.unwrap_err(), 403, "missing Origin");
     assert_eq!(connect_to(addr, path, Some("https://evil.example"), Some(&cookie)).await.unwrap_err(), 403);
+    // An app's page on this host, which a browser counts as the same site (ADR-045)
+    let app_page = format!("https://{}:30443", addr.ip());
+    assert_eq!(connect_to(addr, path, Some(&app_page), Some(&cookie)).await.unwrap_err(), 403);
     assert_eq!(connect_to(addr, path, Some(&here), None).await.unwrap_err(), 401);
     assert_eq!(open(&app, addr, &cookie, "?cols=0").await.unwrap_err(), 400);
     assert_eq!(open(&app, addr, &cookie, "?rows=900").await.unwrap_err(), 400);

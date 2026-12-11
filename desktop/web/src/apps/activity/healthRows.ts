@@ -31,10 +31,10 @@ interface HealthInput {
 }
 
 /** Memory in use by programs (cache left out), in percent. */
-const MEMORY_WATCH = 90
+export const MEMORY_WATCH = 90
 /** How full a volume is, in percent: from where Storage turns its bar red. */
-const DISK_WATCH = NEARLY_FULL * 100
-const DISK_ACT = 95
+export const DISK_WATCH = NEARLY_FULL * 100
+export const DISK_ACT = 95
 /** The hottest sensor, in °C. */
 const TEMP_WATCH = 80
 const TEMP_ACT = 95
@@ -50,8 +50,8 @@ const MISSING: Record<Exclude<Asked<never>['state'], 'ready'>, MessageKey> = {
   adminOnly: 'health.adminOnly',
 }
 
-const level = (value: number, watch: number, act = Infinity): Verdict => (value >= act ? 'act' : value >= watch ? 'watch' : 'fine')
-const percentOf = (part: number, whole: number) => (whole > 0 ? (part / whole) * 100 : 0)
+export const level = (value: number, watch: number, act = Infinity): Verdict => (value >= act ? 'act' : value >= watch ? 'watch' : 'fine')
+export const percentOf = (part: number, whole: number) => (whole > 0 ? (part / whole) * 100 : 0)
 const unknown = (key: string, label: string, value = NONE): HealthRow => ({ key, label, value, verdict: 'unknown' })
 
 function serviceRows(units: Unit[], { t }: I18n): HealthRow[] {

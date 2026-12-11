@@ -1,0 +1,17 @@
+# Navidrome, as Kura's App Catalog installs it (ADR-032, ADR-042). The KURA_
+# values come from the .env beside this file; images are pinned and move
+# with Kura's releases.
+services:
+  navidrome:
+    image: deluan/navidrome:0.65.0
+    container_name: navidrome
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${KURA_TZ}
+    ports:
+      - "${KURA_PORT}:4533/tcp"
+    volumes:
+      - ${KURA_DATA}/data:/data
+      - ${KURA_DATA}/music:/music:ro

@@ -12,3 +12,5 @@ avahi-daemon
 smartmontools
 nvme-cli
 lm-sensors
+# HTTPS for apps (ADR-045); runs under kura-proxy.service, not its own unit
+nginx

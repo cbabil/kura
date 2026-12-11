@@ -1,0 +1,16 @@
+{
+  "id": "vikunja",
+  "name": "Vikunja",
+  "version": "2.8.0",
+  "port": 3456,
+  "fixedPorts": [],
+  "shared": [],
+  "homepage": "https://vikunja.io",
+  "category": "tools",
+  "memoryMb": 256,
+  "dataOwner": 1000,
+  "secrets": [
+    "SERVICE"
+  ],
+  "https": true
+}

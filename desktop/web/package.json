@@ -24,7 +24,8 @@
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0",
     "react": "19",
-    "react-dom": "19"
+    "react-dom": "19",
+    "simple-icons": "^16.39.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

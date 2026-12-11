@@ -5,7 +5,8 @@
 #
 # An app is one of the templates in /usr/lib/__BRAND__/catalog/<id>/ (a
 # compose file and its facts), installed into /srv/apps/<id>/: the compose
-# file, a .env with the port chosen, and data/ for what the app keeps.
+# file, a .env with the port chosen, secrets.env with the passwords Kura made
+# for it (ADR-042), and data/ for what the app keeps.
 #
 # Usage: __BRAND__-apps install <id> <port> | update <id> | remove <id> [data]
 
@@ -13,13 +14,19 @@ set -euo pipefail
 
 ROOT="${APPS_ROOT:-}"   # a test's root folder; empty on a device
 BRAND="__BRAND__"
-CATALOG="${ROOT}/usr/lib/${BRAND}/catalog"
+# The catalog and the other half of this script are beside it, wherever
+# that is: /usr/lib/__BRAND__ on a device
+HERE="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+CATALOG="${HERE}/catalog"
 APPS="${ROOT}/srv/apps"
 ADMIN_GROUP="sudo"
 ID_RE='^[a-z][a-z0-9-]{1,30}$'
-ZONE_RE='^[A-Za-z0-9][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+){0,2}$'
 
 fail() { echo "$*" >&2; exit 1; }
+
+# The folders, the .env and the passwords of an app
+# shellcheck source=packages/os-desktop/src/os-apps-files
+source "${HERE}/${BRAND}-apps-files"
 
 # app_id <id>: fails for what is not an app's name
 app_id() { [[ "$1" =~ ${ID_RE} ]] || fail "not an app's name"; }
@@ -35,16 +42,24 @@ template() {
 # rule the desktop reads the folder by
 installed() { grep -Eqs '^KURA_PORT=[0-9]+$' "${APPS}/$1/.env"; }
 
+# proxy: the HTTPS proxy takes the apps as they now are (ADR-045). An app
+# does not fail with it: it then answers on its own port only.
+proxy() {
+    bash "${HERE}/${BRAND}-proxy-conf" || echo "WARNING: HTTPS for apps was not set up; the apps answer on their own ports" >&2
+}
+
 # port_free <port>: nothing listens on it, over TCP or UDP
 port_free() { [ -z "$(ss -Hltnu "sport = :$1" 2>/dev/null)" ]; }
 
 # compose_as <project> <id> <arguments>: docker compose for the app, under
 # that project name
 compose_as() {
-    local project="$1" id="$2"
+    local project="$1" id="$2" env
     shift 2
+    env=(--env-file "${APPS}/${id}/.env")
+    [ ! -f "${APPS}/${id}/secrets.env" ] || env+=(--env-file "${APPS}/${id}/secrets.env")
     docker compose --project-name "${project}" --project-directory "${APPS}/${id}" \
-        --file "${APPS}/${id}/compose.yaml" --env-file "${APPS}/${id}/.env" "$@"
+        --file "${APPS}/${id}/compose.yaml" "${env[@]}" "$@"
 }
 
 # compose <id> <arguments>: docker compose for the app, under its own name
@@ -64,54 +79,38 @@ taken() {
 # its next update or its removal takes it off that name
 old_name() { [ -n "$(docker ps -aq --filter "label=com.docker.compose.project=${BRAND}-$1")" ]; }
 
-# write_env <id> <port>: the values the compose file takes
-write_env() {
-    local id="$1" zone=""
-    read -r zone < "${ROOT}/etc/timezone" 2>/dev/null || true
-    [[ "${zone}" =~ ${ZONE_RE} ]] || zone="UTC"
-    {
-        echo "KURA_PORT=$2"
-        echo "KURA_DATA=/srv/apps/${id}/data"
-        echo "KURA_TZ=${zone}"
-        echo "KURA_VERSION=$(jq -r .version "${CATALOG}/${id}/app.json")"
-    } > "${APPS}/${id}/.env.new"
-    mv "${APPS}/${id}/.env.new" "${APPS}/${id}/.env"
-}
-
-# forget <id>: takes the app's own two files away; its data stays
-forget() { rm -f "${APPS:?}/${1:?}/compose.yaml" "${APPS:?}/${1:?}/.env"; }
-
 cmd_install() {
-    local id="${1:-}" port="${2:-}" from fixed folder
+    local id="${1:-}" port="${2:-}" from fixed fresh=""
     from="$(template "${id}")" || exit 1
     ! installed "${id}" || fail "already installed"
     # A project of the owner's own under that name is not Kura's to replace
     [ ! -e "${APPS}/${id}/compose.yaml" ] && [ ! -e "${APPS}/${id}/.env" ] || fail "something else is in /srv/apps/${id}"
     [[ "${port}" =~ ^[0-9]{4,5}$ ]] && [ "${port}" -ge 1024 ] && [ "${port}" -le 65535 ] || fail "not a port from 1024 to 65535"
+    ! tls_range "${port}" || fail "port ${port} is one of those kept for HTTPS"
     port_free "${port}" || fail "port ${port} is in use"
     for fixed in $(jq -r '.fixedPorts[]' "${from}/app.json"); do
         [ "${fixed}" != "${port}" ] || fail "port ${port} is one this app needs for something else"
         port_free "${fixed}" || fail "port ${fixed}, which this app needs, is in use"
     done
+    check_facts "${id}"
     # Apps run under their own name: one of the owner's under it is not Kura's to take over
     ! taken "${id}" || fail "a project or container named ${id} is already on this server"
-    # What an app keeps (its database, its secrets) is for root and the
-    # administrators, not for every account on the server
-    install -d -m 0755 "${APPS}/${id}"
-    install -d -m 0750 -g "${ADMIN_GROUP}" "${APPS}/${id}/data"
-    # Folders the administrators fill themselves (films, music)
-    for folder in $(jq -r '.shared[]' "${from}/app.json"); do
-        [[ "${folder}" =~ ^[a-z]+$ ]] || fail "not a folder name in the template"
-        install -d -m 2775 -g "${ADMIN_GROUP}" "${APPS}/${id}/data/${folder}"
-    done
+    # Asked before its folders are made: a first password only holds on no data
+    ! fresh_data "${id}" || fresh=yes
+    make_folders "${id}"
     install -m 0644 "${from}/compose.yaml" "${APPS}/${id}/compose.yaml"
-    write_env "${id}" "${port}"
+    write_env "${id}" "${port}" "$(tls_port "${id}")"
+    unmark_stale "${id}"
+    make_secrets "${id}"
     if ! { compose "${id}" pull && compose "${id}" up --detach; }; then
         # Nothing half-installed is left; data that was already there stays
-        compose "${id}" down --remove-orphans || true
+        compose "${id}" down --remove-orphans --volumes || true
         forget "${id}"
+        proxy
         fail "the app did not start"
     fi
+    [ -z "${fresh}" ] || mark_sign_in "${id}"
+    proxy
     echo "Installed ${id} on port ${port}."
 }
 
@@ -120,21 +119,27 @@ cmd_update() {
     from="$(template "${id}")" || exit 1
     installed "${id}" || fail "not installed"
     dir="${APPS}/${id}"
+    check_facts "${id}"
     port="$(sed -n 's/^KURA_PORT=//p' "${dir}/.env")"
     # The app as it is, kept until the new version runs
     cp -p "${dir}/compose.yaml" "${dir}/compose.yaml.before"
     cp -p "${dir}/.env" "${dir}/.env.before"
     install -m 0644 "${from}/compose.yaml" "${dir}/compose.yaml"
-    write_env "${id}" "${port}"
+    make_folders "${id}"
+    write_env "${id}" "${port}" "$(tls_port "${id}")"
+    unmark_stale "${id}"
+    make_secrets "${id}"
     if ! { compose "${id}" pull && { ! old_name "${id}" || compose_as "${BRAND}-${id}" "${id}" down; } &&
         compose "${id}" up --detach; }; then
         # Back to what was running: the version shown stays the one installed
         mv "${dir}/compose.yaml.before" "${dir}/compose.yaml"
         mv "${dir}/.env.before" "${dir}/.env"
         compose "${id}" up --detach || true
+        proxy
         fail "the app was not updated"
     fi
     rm -f "${dir:?}/compose.yaml.before" "${dir:?}/.env.before"
+    proxy
     echo "Updated ${id}."
 }
 
@@ -145,10 +150,11 @@ cmd_remove() {
     installed "${id}" || fail "not installed"
     [ -z "${data}" ] || [ "${data}" = "data" ] || fail "remove takes 'data' or nothing"
     if [ -f "${APPS}/${id}/compose.yaml" ]; then
-        ! old_name "${id}" || compose_as "${BRAND}-${id}" "${id}" down --remove-orphans || fail "the app did not stop"
-        compose "${id}" down --remove-orphans || fail "the app did not stop"
+        ! old_name "${id}" || compose_as "${BRAND}-${id}" "${id}" down --remove-orphans --volumes || fail "the app did not stop"
+        compose "${id}" down --remove-orphans --volumes || fail "the app did not stop"
     fi
     forget "${id}"
+    proxy
     if [ "${data}" = "data" ]; then
         rm -rf "${APPS:?}/${id:?}"
         echo "Removed ${id} and its data."
@@ -160,6 +166,9 @@ cmd_remove() {
 main() {
     local command="${1:-}"
     shift || true
+    # Stopped half-way (the job ran out of time), docker stops too and the
+    # step fails: the app is then put back as it was, not left half-changed
+    trap ':' TERM INT HUP
     case "${command}" in
         install | update | remove) "cmd_${command}" "$@" ;;
         *) fail "Usage: ${BRAND}-apps install <id> <port> | update <id> | remove <id> [data]" ;;

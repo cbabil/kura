@@ -10,7 +10,7 @@ fn stocked() -> Rig {
         let folder = rig.dir.path().join(format!("usr/lib/kura/catalog/{id}"));
         std::fs::create_dir_all(&folder).unwrap();
         let facts = format!(
-            r#"{{"id":"{id}","name":"{name}","version":"1.2.3","port":{port},"fixedPorts":[],"shared":[],"homepage":"https://example.org"}}"#
+            r#"{{"id":"{id}","name":"{name}","version":"1.2.3","port":{port},"fixedPorts":[],"shared":[],"homepage":"https://example.org","category":"tools","memoryMb":256}}"#
         );
         std::fs::write(folder.join("app.json"), facts).unwrap();
     }
@@ -97,4 +97,50 @@ async fn only_what_the_catalog_holds_and_only_a_port() {
     rig.apps.fail.store(true, Ordering::Relaxed);
     let install = r#"{"what":"install","id":"jellyfin","port":8096}"#;
     assert!(matches!(rig.service.ask(&anna, "change-app", install).await, Err(Refusal::Unavailable(_))));
+}
+
+/// Grafana in the rig's catalog, installed on no data with a password Kura made.
+fn with_sign_in() -> Rig {
+    let rig = stocked();
+    let folder = rig.dir.path().join("usr/lib/kura/catalog/grafana");
+    std::fs::create_dir_all(&folder).unwrap();
+    let facts = r#"{"id":"grafana","name":"Grafana","version":"1.2.3","port":3010,"fixedPorts":[],"shared":[],"homepage":"https://example.org","category":"tools","memoryMb":256,"secrets":["ADMIN"],"signIn":{"user":"admin","secret":"ADMIN"}}"#;
+    std::fs::write(folder.join("app.json"), facts).unwrap();
+    let app = rig.dir.path().join("srv/apps/grafana");
+    std::fs::create_dir_all(&app).unwrap();
+    std::fs::write(app.join(".env"), "KURA_PORT=3010\nKURA_VERSION=1.2.3\n").unwrap();
+    std::fs::write(app.join("secrets.env"), "KURA_SECRET_ADMIN=c0ffee\n").unwrap();
+    std::fs::write(app.join("first-sign-in"), "").unwrap();
+    rig
+}
+
+#[tokio::test]
+async fn an_administrator_sees_an_apps_first_sign_in_after_giving_their_own_password() {
+    let rig = with_sign_in();
+    let (anna, bob) = (rig.sign_in("anna").await, rig.sign_in("bob").await);
+    let ask = |ticket: &str, args: &str| {
+        let (service, ticket, args) = (rig.service.clone(), ticket.to_owned(), args.to_owned());
+        async move { service.ask(&ticket, "read-app-sign-in", &args).await }
+    };
+    let right = r#"{"id":"grafana","current":"kura"}"#;
+    assert_eq!(ask(&anna, right).await.unwrap(), r#"{"user":"admin","password":"c0ffee"}"#);
+    assert_eq!(ask(&bob, right).await, Err(Refusal::Admin));
+    assert_eq!(
+        ask(&anna, r#"{"id":"grafana","current":"nope"}"#).await,
+        Err(Refusal::Invalid("current password".into()))
+    );
+    // An app without one, or not in the catalog: said before any password is checked
+    assert_eq!(ask(&anna, r#"{"id":"gitea","current":"nope"}"#).await, Err(Refusal::NotFound));
+    assert_eq!(ask(&anna, r#"{"id":"nextcloud","current":"kura"}"#).await, Err(Refusal::NotFound));
+    for args in [
+        r#"{"id":"../grafana","current":"kura"}"#,
+        r#"{"id":"grafana"}"#,
+        "",
+        r#"{"id":"grafana","current":"kura","secret":"DB"}"#,
+    ] {
+        assert!(matches!(ask(&anna, args).await, Err(Refusal::Invalid(_))), "{args}");
+    }
+    // Installed over data it already had: Kura's password is not the app's
+    std::fs::remove_file(rig.dir.path().join("srv/apps/grafana/first-sign-in")).unwrap();
+    assert_eq!(ask(&anna, right).await, Err(Refusal::NotFound));
 }

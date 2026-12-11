@@ -1,0 +1,17 @@
+# Mealie, as Kura's App Catalog installs it (ADR-032, ADR-042). The KURA_
+# values come from the .env beside this file; images are pinned and move
+# with Kura's releases.
+services:
+  mealie:
+    image: ghcr.io/mealie-recipes/mealie:v3.32.0
+    container_name: mealie
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${KURA_TZ}
+      ALLOW_SIGNUP: "false"
+    ports:
+      - "${KURA_PORT}:9000/tcp"
+    volumes:
+      - ${KURA_DATA}/data:/app/data

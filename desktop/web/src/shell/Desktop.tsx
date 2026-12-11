@@ -3,7 +3,7 @@
  * Apps come from the registry; the desktop knows none of them by name except
  * Activity Monitor, which opens on arrival.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Box } from '@mui/material'
 import type { Api, PowerKind, Prefs, User } from '../api'
 import { APP_BY_ID, appText, dockable, launcherEntries } from '../apps/registry'
@@ -16,6 +16,7 @@ import { LanguageDialog } from './LanguageDialog'
 import { Launcher } from './Launcher'
 import { MenuBar } from './MenuBar'
 import { About, Wallpaper } from './Panels'
+import { StatusPanel } from './StatusPanel'
 import { PowerDialog } from './PowerDialog'
 import { useDesktop } from './useDesktop'
 import { DesktopDataProvider, useSystem } from './DesktopData'
@@ -40,6 +41,8 @@ function DesktopView({ user, prefs, mode, onPrefs, onSignOut }: Omit<Props, 'api
   const [about, setAbout] = useState(false)
   const [language, setLanguage] = useState(false)
   const [power, setPower] = useState<PowerKind | null>(null)
+  const [status, setStatus] = useState(false)
+  const closeStatus = useCallback(() => setStatus(false), [])
   const { actions, state, bounds } = d
 
   useEffect(() => actions.open(FIRST_APP), [actions])
@@ -78,7 +81,8 @@ function DesktopView({ user, prefs, mode, onPrefs, onSignOut }: Omit<Props, 'api
       <Wallpaper hostname={system?.hostname ?? 'kura'} version={system?.version ?? ''} />
       <MenuBar appName={focused ? appText(t, focused.id, 'name') : 'Kura'} kuraMenu={kuraMenu} menus={focused?.menus ?? []} compact={bounds.compact}
         mode={mode} onRun={run} onToggleTheme={() => onPrefs({ theme: mode === 'dark' ? 'light' : 'dark' })}
-        onLauncher={() => d.setLauncher(true)} onUpdates={() => actions.open('settings', 'Updates')} />
+        onLauncher={() => d.setLauncher(true)} onUpdates={() => actions.open('settings', 'Updates')}
+        status={status} onStatus={() => setStatus((shown) => !shown)} />
       {state.order.map((app, i) => {
         const isFocused = d.focused?.app === app
         // On a phone only the front window shows.
@@ -89,6 +93,11 @@ function DesktopView({ user, prefs, mode, onPrefs, onSignOut }: Omit<Props, 'api
             view={d.views[app] ?? def.views?.[0]?.id ?? ''} command={d.commands[app] ?? null} actions={actions} />
         )
       })}
+      <StatusPanel open={status} onClose={closeStatus}
+        onOpen={() => {
+          actions.open('activity')
+          setStatus(false)
+        }} />
       <Dock pinned={pinned} running={state.order} minimized={minimized} compact={bounds.compact}
         onOpen={actions.open} onQuit={actions.close} onPinnedChange={(dock) => onPrefs({ dock: keepHidden(dock, prefs.dock, pinned) })} />
       {d.launcher && (
