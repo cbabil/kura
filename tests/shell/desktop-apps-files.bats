@@ -125,8 +125,9 @@ owned_by() {
 
 @test "folders: an update leaves the permissions an owner gave a folder" {
     main install jellyfin 8096
-    # in words: on Linux a number leaves a folder its set-group-ID bit
-    chmod u=rwx,g=,o= "${ROOT}/srv/apps/jellyfin/data" "${ROOT}/srv/apps/jellyfin/data/media"
+    # g-s by name: on Linux neither a number nor "g=" takes a folder's
+    # set-group-ID bit away (tried on a device)
+    chmod u=rwx,go=,g-s "${ROOT}/srv/apps/jellyfin/data" "${ROOT}/srv/apps/jellyfin/data/media"
     main update jellyfin
     [ "$(file_mode "${ROOT}/srv/apps/jellyfin/data")" = "700" ]
     [ "$(file_mode "${ROOT}/srv/apps/jellyfin/data/media")" = "700" ]
