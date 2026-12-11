@@ -61,7 +61,7 @@ async fn only_the_catalog_and_only_a_port_and_only_from_the_desktop() {
     let test = TestApp::new();
     let admin = test.sign_in("kura").await;
     let refused = [
-        r#"{"what":"install","id":"nextcloud","port":8080}"#,
+        r#"{"what":"install","id":"plex","port":8080}"#,
         r#"{"what":"install","id":"jellyfin","port":80}"#,
         r#"{"what":"install","id":"jellyfin","port":3003}"#,
         r#"{"what":"install","id":"gitea","port":3999}"#,

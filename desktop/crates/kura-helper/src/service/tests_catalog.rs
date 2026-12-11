@@ -79,7 +79,7 @@ async fn only_what_the_catalog_holds_and_only_a_port() {
     let rig = stocked();
     let anna = rig.sign_in("anna").await;
     let refused = [
-        r#"{"what":"install","id":"nextcloud","port":8080}"#,
+        r#"{"what":"install","id":"plex","port":8080}"#,
         r#"{"what":"install","id":"../../etc","port":8080}"#,
         r#"{"what":"install","id":"gitea","port":3004}"#,
         r#"{"what":"install","id":"jellyfin","port":22}"#,
@@ -131,7 +131,7 @@ async fn an_administrator_sees_an_apps_first_sign_in_after_giving_their_own_pass
     );
     // An app without one, or not in the catalog: said before any password is checked
     assert_eq!(ask(&anna, r#"{"id":"gitea","current":"nope"}"#).await, Err(Refusal::NotFound));
-    assert_eq!(ask(&anna, r#"{"id":"nextcloud","current":"kura"}"#).await, Err(Refusal::NotFound));
+    assert_eq!(ask(&anna, r#"{"id":"plex","current":"kura"}"#).await, Err(Refusal::NotFound));
     for args in [
         r#"{"id":"../grafana","current":"kura"}"#,
         r#"{"id":"grafana"}"#,

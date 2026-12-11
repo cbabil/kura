@@ -41,7 +41,9 @@ describe('the status panel', () => {
     expect(row(panel, 'Storage')).toHaveTextContent(/\d+%/)
     expect(row(panel, 'Services')).toHaveTextContent('All running')
     expect(await within(panel).findByText('Up to date')).toBeInTheDocument()
-    expect(row(panel, 'Running since')).toHaveTextContent(/\d/)
+    // the mock server has run 3 days and 4 hours
+    expect(row(panel, 'Uptime')).toHaveTextContent('3 days 4 hr')
+    expect(within(panel).queryByText('Running since')).toBeNull()
     expect(within(panel).getByRole('meter', { name: 'CPU' })).toBeInTheDocument()
     await userEvent.click(button)
     expect(onOpen).toHaveBeenCalledTimes(1)

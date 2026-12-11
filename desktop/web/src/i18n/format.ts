@@ -13,6 +13,8 @@ export interface Format {
   percent(n: number, digits?: 0 | 1): string
   /** The largest whole unit of time since `t` ("5 min", "3 days"). */
   since(t: number | null, now?: number): string
+  /** How long since `t`, in its two largest units down to the minute ("3 days 4 hr"). */
+  uptime(t: number, now?: number): string
   /** Short weekday, day and month ("Tue, Nov 17"). */
   date(d: Date): string
   /** Hours and minutes. */
@@ -63,6 +65,17 @@ export function makeFormat(lang: string, units: readonly string[]): Format {
       const s = Math.max(0, Math.floor((now - t) / 1000))
       const [unit, size] = TIME_STEPS.find(([, sec]) => s >= sec) ?? TIME_STEPS[3]
       return (durations.get(unit) as Intl.NumberFormat).format(Math.floor(s / size))
+    },
+    uptime(t, now = Date.now()) {
+      const s = Math.max(0, Math.floor((now - t) / 1000))
+      const steps = TIME_STEPS.slice(0, 3)
+      const found = steps.findIndex(([, sec]) => s >= sec)
+      const first = found < 0 ? steps.length - 1 : found
+      const say = (unit: (typeof TIME_STEPS)[number][0], n: number) => (durations.get(unit) as Intl.NumberFormat).format(n)
+      const [unit, size] = steps[first]
+      const next = steps[first + 1]
+      const rest = next ? Math.floor((s % size) / next[1]) : 0
+      return say(unit, Math.floor(s / size)) + (next && rest > 0 ? ` ${say(next[0], rest)}` : '')
     },
     date: (d) => dateFmt.format(d),
     time: (d) => timeFmt.format(d),

@@ -25,11 +25,13 @@ const TEMPLATES: &[&str] = &[
     include_str!("../../../../../../packages/os-desktop/catalog/mealie/app.json"),
     include_str!("../../../../../../packages/os-desktop/catalog/memos/app.json"),
     include_str!("../../../../../../packages/os-desktop/catalog/navidrome/app.json"),
+    include_str!("../../../../../../packages/os-desktop/catalog/nextcloud/app.json"),
     include_str!("../../../../../../packages/os-desktop/catalog/ntfy/app.json"),
     include_str!("../../../../../../packages/os-desktop/catalog/paperless-ngx/app.json"),
     include_str!("../../../../../../packages/os-desktop/catalog/stirling-pdf/app.json"),
     include_str!("../../../../../../packages/os-desktop/catalog/syncthing/app.json"),
     include_str!("../../../../../../packages/os-desktop/catalog/uptime-kuma/app.json"),
+    include_str!("../../../../../../packages/os-desktop/catalog/vaultwarden/app.json"),
     include_str!("../../../../../../packages/os-desktop/catalog/vikunja/app.json"),
 ];
 

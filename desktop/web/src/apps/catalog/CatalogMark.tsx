@@ -6,13 +6,14 @@
 import type { ReactNode } from 'react'
 import {
   siAdguard, siAudiobookshelf, siFreshrss, siGitea, siGrafana, siHomeassistant, siImmich, siJellyfin, siMealie,
-  siNtfy, siPaperlessngx, siSyncthing, siUptimekuma, siVikunja,
+  siNextcloud, siNtfy, siPaperlessngx, siSyncthing, siUptimekuma, siVaultwarden, siVikunja,
 } from 'simple-icons'
 
 const MARKS: Record<string, { path: string; hex: string }> = {
   'adguard-home': siAdguard, audiobookshelf: siAudiobookshelf, freshrss: siFreshrss, gitea: siGitea, grafana: siGrafana,
   'home-assistant': siHomeassistant, immich: siImmich, jellyfin: siJellyfin, mealie: siMealie,
   ntfy: siNtfy, 'paperless-ngx': siPaperlessngx, syncthing: siSyncthing, 'uptime-kuma': siUptimekuma, vikunja: siVikunja,
+  nextcloud: siNextcloud, vaultwarden: siVaultwarden,
 }
 
 /** The colour of a mark on a light tile: the light theme's text. */

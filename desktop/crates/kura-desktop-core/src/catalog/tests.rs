@@ -65,7 +65,7 @@ fn a_change_becomes_the_root_commands_arguments() {
 
     use InvalidAppChange as No;
     let refused = [
-        (r#"{"what":"install","id":"nextcloud","port":8080}"#, No::Unknown),
+        (r#"{"what":"install","id":"plex","port":8080}"#, No::Unknown),
         (r#"{"what":"install","id":"renamed","port":8080}"#, No::Unknown),
         (r#"{"what":"install","id":"gitea","port":3003}"#, No::Installed),
         (r#"{"what":"install","id":"jellyfin","port":80}"#, No::Port),
