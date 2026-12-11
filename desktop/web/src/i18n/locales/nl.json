@@ -291,7 +291,7 @@
   "catalog.blurb.ntfy": "Stuurt meldingen naar je telefoon vanuit je scripts en services.",
   "catalog.blurb.immich": "Je foto’s en video’s, als reservekopie van je telefoon en makkelijk te doorbladeren.",
   "catalog.blurb.paperless-ngx": "Scans en brieven, doorzoekbaar gemaakt en voor je opgeborgen.",
-  "catalog.blurb.vaultwarden": "Een wachtwoordbeheerder voor jou en je gezin, op je eigen server. Open hem via HTTPS.",
+  "catalog.blurb.vaultwarden": "Een wachtwoordbeheerder voor jou en je gezin, op je eigen server. Open hem via HTTPS. Om iemand toe te voegen nodig je diens e-mailadres uit op /admin; het wachtwoord onder ‘Eerste aanmelding’ opent die pagina.",
   "catalog.blurb.nextcloud": "Je bestanden, agenda en contacten, vanaf je eigen server gesynchroniseerd met je apparaten.",
   "files.places": "Locaties",
   "files.home": "Thuismap",

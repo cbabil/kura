@@ -11,6 +11,12 @@ services:
       - no-new-privileges:true
     environment:
       TZ: ${KURA_TZ}
+      # Nobody who finds the page can make an account: the owner invites
+      # each person by e-mail address at /admin, which opens with a password
+      # Kura made (ADR-043). An invited person then creates their account.
+      SIGNUPS_ALLOWED: "false"
+      INVITATIONS_ALLOWED: "true"
+      ADMIN_TOKEN: ${KURA_SECRET_ADMIN}
     ports:
       - "${KURA_PORT}:80/tcp"
     volumes:

@@ -291,7 +291,7 @@
   "catalog.blurb.ntfy": "스크립트와 서비스에서 휴대전화로 알림을 보냅니다.",
   "catalog.blurb.immich": "사진과 비디오를 휴대전화에서 백업하고 쉽게 둘러봅니다.",
   "catalog.blurb.paperless-ngx": "스캔한 문서와 우편물을 검색할 수 있게 만들고 알아서 정리합니다.",
-  "catalog.blurb.vaultwarden": "나와 가족을 위한 비밀번호 관리자를 내 서버에 둡니다. HTTPS로 여세요.",
+  "catalog.blurb.vaultwarden": "나와 가족을 위한 비밀번호 관리자를 내 서버에 둡니다. HTTPS로 여세요. 사람을 추가하려면 /admin에서 이메일 주소를 초대하세요. 그 페이지는 ‘첫 로그인’의 비밀번호로 열립니다.",
   "catalog.blurb.nextcloud": "파일, 캘린더, 연락처를 내 서버에서 기기로 동기화합니다.",
   "files.places": "위치",
   "files.home": "홈",

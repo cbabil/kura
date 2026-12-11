@@ -61,7 +61,7 @@ export const catalog = {
   'catalog.blurb.ntfy': 'Envoie des notifications sur votre téléphone depuis vos scripts et services.',
   'catalog.blurb.immich': 'Vos photos et vidéos, sauvegardées depuis votre téléphone et faciles à parcourir.',
   'catalog.blurb.paperless-ngx': 'Scans et courriers, rendus consultables par recherche et classés pour vous.',
-  'catalog.blurb.vaultwarden': 'Un gestionnaire de mots de passe pour vous et votre famille, sur votre propre serveur. Ouvrez-le en HTTPS.',
+  'catalog.blurb.vaultwarden': "Un gestionnaire de mots de passe pour vous et votre famille, sur votre propre serveur. Ouvrez-le en HTTPS. Pour ajouter une personne, invitez son adresse e-mail sur /admin ; le mot de passe sous « Premiers identifiants » ouvre cette page.",
   'catalog.blurb.nextcloud': 'Vos fichiers, votre agenda et vos contacts, synchronisés sur vos appareils depuis votre propre serveur.',
   'catalog.hint.mealie': 'Elle démarre avec des identifiants publiés dans sa documentation : changez ce mot de passe tout de suite.',
   'catalog.hint.grafana': 'Elle démarre avec les identifiants admin / admin : changez ce mot de passe tout de suite.',

@@ -303,7 +303,7 @@
   "catalog.blurb.ntfy": "Seolann sé fógraí chuig d’fhón ó do chuid scripteanna agus seirbhísí.",
   "catalog.blurb.immich": "Do chuid grianghraf agus físeán, cúltacaithe ó d’fhón agus éasca le brabhsáil.",
   "catalog.blurb.paperless-ngx": "Scananna agus litreacha, déanta inchuardaithe agus comhdaithe duit.",
-  "catalog.blurb.vaultwarden": "Bainisteoir pasfhocal duit féin agus do do theaghlach, ar do fhreastalaí féin. Oscail é thar HTTPS.",
+  "catalog.blurb.vaultwarden": "Bainisteoir pasfhocal duit féin agus do do theaghlach, ar do fhreastalaí féin. Oscail é thar HTTPS. Chun duine a chur leis, tabhair cuireadh dá sheoladh ríomhphoist ag /admin; osclaíonn an pasfhocal faoi “An chéad síniú isteach” an leathanach sin.",
   "catalog.blurb.nextcloud": "Do chomhaid, d’fhéilire agus do theagmhálaithe, sioncronaithe le do ghléasanna ó d’fhreastalaí féin.",
   "files.places": "Áiteanna",
   "files.home": "Baile",

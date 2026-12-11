@@ -291,7 +291,7 @@
   "catalog.blurb.ntfy": "Invia notifiche al tuo telefono dai tuoi script e servizi.",
   "catalog.blurb.immich": "Le tue foto e i tuoi video, salvati dal telefono e facili da sfogliare.",
   "catalog.blurb.paperless-ngx": "Scansioni e lettere, rese ricercabili e archiviate per te.",
-  "catalog.blurb.vaultwarden": "Un gestore di password per te e la tua famiglia, sul tuo server. Aprilo tramite HTTPS.",
+  "catalog.blurb.vaultwarden": "Un gestore di password per te e la tua famiglia, sul tuo server. Aprilo tramite HTTPS. Per aggiungere una persona, invita il suo indirizzo e-mail su /admin; la password sotto «Primo accesso» apre quella pagina.",
   "catalog.blurb.nextcloud": "I tuoi file, il calendario e i contatti, sincronizzati sui tuoi dispositivi dal tuo server.",
   "files.places": "Posizioni",
   "files.home": "Cartella personale",

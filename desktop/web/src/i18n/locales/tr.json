@@ -291,7 +291,7 @@
   "catalog.blurb.ntfy": "Betiklerinizden ve hizmetlerinizden telefonunuza bildirim gönderir.",
   "catalog.blurb.immich": "Telefonunuzdan yedeklenen ve kolayca göz atılan fotoğraflarınız ve videolarınız.",
   "catalog.blurb.paperless-ngx": "Taramalar ve mektuplar; aranabilir hale getirilir ve sizin için dosyalanır.",
-  "catalog.blurb.vaultwarden": "Siz ve aileniz için, kendi sunucunuzda duran bir parola yöneticisi. HTTPS üzerinden açın.",
+  "catalog.blurb.vaultwarden": "Siz ve aileniz için, kendi sunucunuzda duran bir parola yöneticisi. HTTPS üzerinden açın. Birini eklemek için e-posta adresini /admin sayfasında davet edin; o sayfayı “İlk oturum açma” altındaki parola açar.",
   "catalog.blurb.nextcloud": "Dosyalarınız, takviminiz ve kişileriniz, kendi sunucunuzdan cihazlarınızla eşitlenir.",
   "files.places": "Yerler",
   "files.home": "Ana Klasör",

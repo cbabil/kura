@@ -31,3 +31,12 @@ fact() { jq -r "$2" "${CATALOG}/$1/app.json"; }
     [ "$(fact paperless-ngx .https)" = "true" ]
     grep -q 'PAPERLESS_PROXY_SSL_HEADER: ' "${CATALOG}/paperless-ngx/compose.yaml"
 }
+
+@test "vaultwarden takes no account from whoever finds it: the owner invites people at its admin page" {
+    local file="${CATALOG}/vaultwarden/compose.yaml"
+    grep -q 'SIGNUPS_ALLOWED: "false"' "${file}"
+    grep -q 'INVITATIONS_ALLOWED: "true"' "${file}"
+    # the admin page opens with a password Kura made, shown as a first sign-in (ADR-043)
+    grep -q 'ADMIN_TOKEN: ${KURA_SECRET_ADMIN}' "${file}"
+    [ "$(fact vaultwarden .signIn.secret)" = "ADMIN" ]
+}

@@ -291,7 +291,7 @@
   "catalog.blurb.ntfy": "Értesítéseket küld a telefonjára a szkriptjeiből és szolgáltatásaiból.",
   "catalog.blurb.immich": "Fotói és videói a telefonjáról mentve, könnyen böngészhetően.",
   "catalog.blurb.paperless-ngx": "Szkennelt iratok és levelek, kereshetővé téve és Ön helyett rendszerezve.",
-  "catalog.blurb.vaultwarden": "Jelszókezelő neked és a családodnak, a saját szervereden. HTTPS-en nyisd meg.",
+  "catalog.blurb.vaultwarden": "Jelszókezelő neked és a családodnak, a saját szervereden. HTTPS-en nyisd meg. Új személyhez hívd meg az e-mail-címét az /admin oldalon; ezt az oldalt a(z) „Első bejelentkezés” alatti jelszó nyitja.",
   "catalog.blurb.nextcloud": "A fájljaid, a naptárad és a névjegyeid, a saját szerveredről szinkronizálva az eszközeidre.",
   "files.places": "Helyek",
   "files.home": "Saját mappa",

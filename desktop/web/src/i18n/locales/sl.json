@@ -299,7 +299,7 @@
   "catalog.blurb.ntfy": "Pošilja obvestila na vaš telefon iz vaših skriptov in storitev.",
   "catalog.blurb.immich": "Vaše fotografije in videi, varnostno kopirani s telefona in preprosti za brskanje.",
   "catalog.blurb.paperless-ngx": "Skeni in pisma, po katerih lahko iščete in ki se razvrstijo namesto vas.",
-  "catalog.blurb.vaultwarden": "Upravitelj gesel za vas in vašo družino na lastnem strežniku. Odprite ga prek HTTPS.",
+  "catalog.blurb.vaultwarden": "Upravitelj gesel za vas in vašo družino na lastnem strežniku. Odprite ga prek HTTPS. Osebo dodate tako, da njen e-poštni naslov povabite na /admin; geslo pod »Prva prijava« odpre to stran.",
   "catalog.blurb.nextcloud": "Vaše datoteke, koledar in stiki, usklajeni z vašimi napravami z lastnega strežnika.",
   "files.places": "Mesta",
   "files.home": "Domača mapa",

@@ -8,5 +8,12 @@
   "homepage": "https://github.com/dani-garcia/vaultwarden",
   "category": "tools",
   "memoryMb": 256,
+  "secrets": [
+    "ADMIN"
+  ],
+  "signIn": {
+    "user": "admin",
+    "secret": "ADMIN"
+  },
   "https": true
 }

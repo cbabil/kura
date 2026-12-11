@@ -295,7 +295,7 @@
   "catalog.blurb.ntfy": "Posiela oznámenia na váš telefón z vašich skriptov a služieb.",
   "catalog.blurb.immich": "Vaše fotky a videá, zálohované z telefónu a ľahko prehliadateľné.",
   "catalog.blurb.paperless-ngx": "Skeny a listy, v ktorých sa dá vyhľadávať a ktoré sa zaradia za vás.",
-  "catalog.blurb.vaultwarden": "Správca hesiel pre vás a vašu rodinu na vlastnom serveri. Otvárajte ho cez HTTPS.",
+  "catalog.blurb.vaultwarden": "Správca hesiel pre vás a vašu rodinu na vlastnom serveri. Otvárajte ho cez HTTPS. Ak chcete pridať osobu, pozvite jej e-mailovú adresu na /admin; heslo pod „Prvé prihlásenie“ túto stránku otvorí.",
   "catalog.blurb.nextcloud": "Vaše súbory, kalendár a kontakty, synchronizované do vašich zariadení z vlastného servera.",
   "files.places": "Miesta",
   "files.home": "Domov",
