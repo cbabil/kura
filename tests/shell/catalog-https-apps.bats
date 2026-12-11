@@ -40,3 +40,8 @@ fact() { jq -r "$2" "${CATALOG}/$1/app.json"; }
     grep -q 'ADMIN_TOKEN: ${KURA_SECRET_ADMIN}' "${file}"
     [ "$(fact vaultwarden .signIn.secret)" = "ADMIN" ]
 }
+
+@test "vaultwarden is reached over HTTPS only: its vault needs it, and its admin password must not travel in the clear" {
+    [ "$(fact vaultwarden .httpsOnly)" = "true" ]
+    grep -q '"127.0.0.1:${KURA_PORT}:80/tcp"' "${CATALOG}/vaultwarden/compose.yaml"
+}

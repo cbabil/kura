@@ -149,6 +149,27 @@ setup() {
     output_has "bad facts"
 }
 
+@test "templates: an app for HTTPS only keeps its own port off the network (ADR-045)" {
+    # Said in the facts, its port must be bound to the device itself
+    jq '.https = true | .httpsOnly = true' "${GOOD}/app.json" > "${GOOD}/a" && mv "${GOOD}/a" "${GOOD}/app.json"
+    run template_ok "${GOOD}"
+    [ "$status" -ne 0 ]
+    output_has "the chosen port is not published once"
+    sed -i.bak 's|"\${KURA_PORT}:|"127.0.0.1:${KURA_PORT}:|' "${GOOD}/compose.yaml" && rm "${GOOD}/compose.yaml.bak"
+    template_ok "${GOOD}"
+    # Not said, a port bound that way is refused: the card would link to a page nobody reaches
+    jq 'del(.httpsOnly)' "${GOOD}/app.json" > "${GOOD}/a" && mv "${GOOD}/a" "${GOOD}/app.json"
+    run template_ok "${GOOD}"
+    [ "$status" -ne 0 ]
+}
+
+@test "templates: HTTPS only needs HTTPS (ADR-045)" {
+    jq '.httpsOnly = true' "${GOOD}/app.json" > "${GOOD}/a" && mv "${GOOD}/a" "${GOOD}/app.json"
+    run template_ok "${GOOD}"
+    [ "$status" -ne 0 ]
+    output_has "bad facts"
+}
+
 # ---- a first sign-in Kura makes (ADR-043) ----
 
 # facts <jq expression>: the sound app's facts changed that way

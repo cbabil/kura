@@ -15,5 +15,6 @@
     "user": "admin",
     "secret": "ADMIN"
   },
-  "https": true
+  "https": true,
+  "httpsOnly": true
 }

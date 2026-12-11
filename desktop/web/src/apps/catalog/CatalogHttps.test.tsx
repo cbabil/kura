@@ -7,7 +7,7 @@ import { CHRIS, renderWithTheme } from '../../test/render'
 import { Catalog } from './Catalog'
 
 /** The catalog with Gitea installed on port 3003, with that HTTPS port or none. */
-async function show(tlsPort?: number) {
+async function show(tlsPort?: number, httpsOnly = false) {
   const mock = createMockApi()
   await mock.login(CHRIS.name, MOCK_PASSWORD)
   const api: Api = {
@@ -15,7 +15,7 @@ async function show(tlsPort?: number) {
     catalog: async () => {
       const seen = await mock.catalog()
       const gitea = { port: 3003, version: '1.22.0', hasSignIn: false, ...(tlsPort ? { tlsPort } : {}) }
-      return { ...seen, apps: seen.apps.map((a) => (a.id === 'gitea' ? { ...a, installed: gitea } : a)) }
+      return { ...seen, apps: seen.apps.map((a) => (a.id === 'gitea' ? { ...a, ...(httpsOnly ? { httpsOnly } : {}), installed: gitea } : a)) }
     },
   }
   renderWithTheme(<Catalog view="" setView={() => {}} compact={false} minimized={false} />, { api, user: CHRIS, lang: 'en' })
@@ -34,6 +34,20 @@ describe('App Catalog over HTTPS', () => {
     const gitea = await screen.findByRole('listitem', { name: 'Gitea' })
     expect(within(gitea).getByRole('link', { name: 'Open' })).toHaveAttribute('href', 'http://localhost:3003')
     expect(within(gitea).queryByRole('link', { name: 'Without HTTPS' })).toBeNull()
+  })
+
+  it('offers an app for HTTPS only no link to its own port, which the network cannot reach', async () => {
+    await show(30444, true)
+    const gitea = await screen.findByRole('listitem', { name: 'Gitea' })
+    expect(within(gitea).getByRole('link', { name: 'Open' })).toHaveAttribute('href', 'https://localhost:30444')
+    expect(within(gitea).queryByRole('link', { name: 'Without HTTPS' })).toBeNull()
+  })
+
+  it('cannot open an app for HTTPS only while the proxy does not answer it', async () => {
+    await show(undefined, true)
+    const gitea = await screen.findByRole('listitem', { name: 'Gitea' })
+    expect(within(gitea).queryByRole('link', { name: 'Open' })).toBeNull()
+    expect(within(gitea).getByRole('button', { name: 'Open' })).toBeDisabled()
   })
 
   it('does not take one of the ports kept for HTTPS as an app\'s own', async () => {

@@ -63,3 +63,19 @@ setup() {
     # the repo's own templates are not touched
     [ "$(cat "${CATALOG}"/*/app.json | cksum)" = "${before}" ]
 }
+
+@test "smoke https: an app for HTTPS only is asked over HTTPS, never on its own port" {
+    TLS=30443
+    run smoke_app vaultwarden
+    [ "$status" -eq 0 ]
+    run grep -c "http://10.0.0.9:" "${CALLS}"
+    [ "$output" -eq 0 ]
+    run grep -c "https://kura-nuc.local:30443/" "${CALLS}"
+    [ "$output" -ge 2 ]
+}
+
+@test "smoke https: an app for HTTPS only that got no HTTPS port fails" {
+    run smoke_app vaultwarden
+    [ "$status" -ne 0 ]
+    output_has "FAILED  vaultwarden"
+}

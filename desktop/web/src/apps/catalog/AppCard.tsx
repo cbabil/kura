@@ -34,6 +34,8 @@ export function AppCard({ app, busy, onInstall, onUpdate, onRemove, onSignIn }: 
   const published = app.signIn === undefined || (installed !== null && !installed.hasSignIn)
   const needs = app.memoryMb * MIB
   const plain = installed ? `http://${location.hostname}:${installed.port}` : ''
+  // Over HTTPS through Kura's proxy when it has a port there (ADR-045), else on its own port, which an app for HTTPS only keeps off the network.
+  const page = installed?.tlsPort ? `https://${location.hostname}:${installed.tlsPort}` : app.httpsOnly ? '' : plain
   const short = system !== null && needs > system.memTotal
   return (
     <Card sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -65,12 +67,11 @@ export function AppCard({ app, busy, onInstall, onUpdate, onRemove, onSignIn }: 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap' }}>
           {installed ? (
             <>
-              {/* The app's page: over HTTPS through Kura's proxy when it has a port there (ADR-045), else on its own port. */}
-              <Button size="small" variant="contained" component="a" href={installed.tlsPort ? `https://${location.hostname}:${installed.tlsPort}` : plain} target="_blank" rel="noopener noreferrer">
-                {t('catalog.open')}
-              </Button>
+              {page
+                ? <Button size="small" variant="contained" component="a" href={page} target="_blank" rel="noopener noreferrer">{t('catalog.open')}</Button>
+                : <Button size="small" variant="contained" disabled>{t('catalog.open')}</Button>}
               {/* Its own port stays, for a TV or a phone app that cannot trust Kura's certificate. */}
-              {installed.tlsPort && <Button size="small" component="a" href={plain} target="_blank" rel="noopener noreferrer">{t('catalog.openPlain')}</Button>}
+              {installed.tlsPort && !app.httpsOnly && <Button size="small" component="a" href={plain} target="_blank" rel="noopener noreferrer">{t('catalog.openPlain')}</Button>}
               {installed.hasSignIn && <Button size="small" onClick={onSignIn}>{t('catalog.signIn')}</Button>}
               {outdated && <Button size="small" disabled={busy} onClick={onUpdate}>{t('catalog.update')}</Button>}
               <Button size="small" color="error" disabled={busy} onClick={onRemove}>{t('catalog.remove')}</Button>

@@ -119,6 +119,13 @@ take_off() {
     on_device sudo rm -rf "/srv/apps/$1"
 }
 
+# page_ok <id> <port>: the app's page answers where it is offered: on its own
+# port, or over HTTPS alone for an app that keeps that port off the network
+page_ok() {
+    [ "$(jq -r '.httpsOnly // false' "${CATALOG}/$1/app.json")" = true ] || { wait_for "$2"; return; }
+    [ -n "$(https_port "$1")" ] && https_ok "$1"
+}
+
 # smoke_app <id>: one app, through its whole life; 0 when every step worked
 smoke_app() {
     local id="$1" port there result=0
@@ -133,8 +140,8 @@ smoke_app() {
     if ! apps_cmd install "${id}" "${port}"; then
         failed "${id}" "install"
         result=1
-    elif ! wait_for "${port}"; then
-        failed "${id}" "its page did not answer on port ${port}"
+    elif ! page_ok "${id}" "${port}"; then
+        failed "${id}" "its page did not answer"
         result=1
     elif ! https_ok "${id}"; then
         failed "${id}" "its page did not answer over HTTPS"
@@ -142,7 +149,7 @@ smoke_app() {
     elif ! apps_cmd update "${id}"; then
         failed "${id}" "update"
         result=1
-    elif ! wait_for "${port}"; then
+    elif ! page_ok "${id}" "${port}"; then
         failed "${id}" "its page did not answer after the update"
         result=1
     fi

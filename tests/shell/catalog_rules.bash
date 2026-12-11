@@ -48,12 +48,16 @@ def service($svc; $names):
   elif $svc != $id and has("volumes") and ($facts | has("dataOwner")) then "\($svc) mounts a folder that would be given to the app'"'"'s user"
   else empty end;
 
+# chosen: how the chosen port is published: to the network, or to the device
+# alone by an app that is reached over HTTPS only (ADR-045)
+def chosen: (if $facts.httpsOnly == true then "^127\\.0\\.0\\.1:" else "^" end) + "\\$\\{KURA_PORT\\}:";
+
 # ports: the chosen port once, the others in the facts
 def ports:
   (.ports // []) as $ports
   | if ($ports | texts | not) then "port of \($id) is not a line of text"
-    elif ([$ports[] | select(test("^\\$\\{KURA_PORT\\}:[0-9]+" + port))] | length) != 1 then "the chosen port is not published once"
-    else first($ports[] | select(test("^\\$\\{KURA_PORT\\}:") | not)
+    elif ([$ports[] | select(test(chosen + "[0-9]+" + port))] | length) != 1 then "the chosen port is not published once"
+    else first($ports[] | select(test(chosen) | not)
         | if test("^[0-9]+:[0-9]+" + port) | not then "port \(.)"
           elif (split(":")[0] | tonumber | IN($facts.fixedPorts[]) | not) then "port \(split(":")[0]) is not in its facts"
           else empty end) end;
@@ -85,6 +89,7 @@ facts_ok() {
         and (.memoryMb | type == \"number\" and . >= 64 and . == floor)
         and ((.dataOwner // 1000) | type == \"number\" and . >= 1 and . <= 65535 and . == floor)
         and ((.https // false) | type == \"boolean\")
+        and ((.httpsOnly // false) | type == \"boolean\") and (.httpsOnly != true or .https == true)
         and ((.secrets // []) | type == \"array\" and all(test(\"^[A-Z][A-Z0-9_]{0,30}\$\")))
         and (. as \$f | .signIn as \$s | \$s == null or ((\$s | type == \"object\" and keys == [\"secret\", \"user\"])
             and (\$s.user | type == \"string\" and test(\"^[A-Za-z0-9._@-]{1,64}\$\"))

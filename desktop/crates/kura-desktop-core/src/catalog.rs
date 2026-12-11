@@ -57,6 +57,9 @@ pub struct Template {
     /// It works behind Kura's HTTPS proxy (ADR-045), so it gets a port there.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub https: bool,
+    /// It is reached over HTTPS only: its own port is kept off the network.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub https_only: bool,
 }
 
 /// The kinds of app the catalog has: `CATEGORIES` in the interface.
