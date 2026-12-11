@@ -1,0 +1,12 @@
+{
+  "id": "freshrss",
+  "name": "FreshRSS",
+  "version": "1.31.0",
+  "port": 8082,
+  "fixedPorts": [],
+  "shared": [],
+  "homepage": "https://freshrss.org",
+  "category": "tools",
+  "memoryMb": 256,
+  "https": true
+}

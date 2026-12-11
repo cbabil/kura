@@ -8,5 +8,8 @@
     22000
   ],
   "shared": [],
-  "homepage": "https://syncthing.net"
+  "homepage": "https://syncthing.net",
+  "category": "files",
+  "memoryMb": 256,
+  "https": true
 }

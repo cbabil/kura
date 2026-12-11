@@ -1,0 +1,20 @@
+{
+  "id": "grafana",
+  "name": "Grafana",
+  "version": "13.3.2",
+  "port": 3010,
+  "fixedPorts": [],
+  "shared": [],
+  "homepage": "https://grafana.com",
+  "category": "tools",
+  "memoryMb": 512,
+  "dataOwner": 472,
+  "secrets": [
+    "ADMIN"
+  ],
+  "signIn": {
+    "user": "admin",
+    "secret": "ADMIN"
+  },
+  "https": true
+}

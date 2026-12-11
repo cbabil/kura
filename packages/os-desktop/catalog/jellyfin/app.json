@@ -7,5 +7,8 @@
   "shared": [
     "media"
   ],
-  "homepage": "https://jellyfin.org"
+  "homepage": "https://jellyfin.org",
+  "category": "media",
+  "memoryMb": 2048,
+  "https": true
 }

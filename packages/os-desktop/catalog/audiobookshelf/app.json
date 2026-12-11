@@ -1,0 +1,15 @@
+{
+  "id": "audiobookshelf",
+  "name": "Audiobookshelf",
+  "version": "2.38.0",
+  "port": 13378,
+  "fixedPorts": [],
+  "shared": [
+    "audiobooks",
+    "podcasts"
+  ],
+  "homepage": "https://www.audiobookshelf.org",
+  "category": "media",
+  "memoryMb": 512,
+  "https": true
+}

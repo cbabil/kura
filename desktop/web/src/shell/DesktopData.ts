@@ -12,6 +12,8 @@ interface DesktopData {
   user: User
   store: StatsStore
   system: SystemInfo | null
+  /** When the server started, worked out when its facts arrived. */
+  bootedAt: Date | null
   updates: UpdateStatus | null
   /** Asks the server again whether an update waits. */
   refreshUpdates(): void
@@ -31,9 +33,16 @@ const DataContext = createContext<DesktopData | null>(null)
 export function DesktopDataProvider({ api, user, children }: { api: Api; user: User; children: ReactNode }) {
   const store = useMemo(() => createStatsStore(api), [api])
   const [system, setSystem] = useState<SystemInfo | null>(null)
+  const [bootedAt, setBootedAt] = useState<Date | null>(null)
   useEffect(() => store.start(), [store])
   useEffect(() => {
-    api.system().then(setSystem, () => setSystem(null))
+    api.system().then(
+      (facts) => {
+        setSystem(facts)
+        setBootedAt(new Date(Date.now() - facts.uptime * 1000))
+      },
+      () => setSystem(null),
+    )
   }, [api])
   const [updates, setUpdates] = useState<UpdateStatus | null>(null)
   const refreshUpdates = useCallback(() => {
@@ -45,8 +54,8 @@ export function DesktopDataProvider({ api, user, children }: { api: Api; user: U
     return () => clearInterval(timer)
   }, [refreshUpdates])
   const value = useMemo(
-    () => ({ api, user, store, system, updates, refreshUpdates, noteUpdates: setUpdates }),
-    [api, user, store, system, updates, refreshUpdates],
+    () => ({ api, user, store, system, bootedAt, updates, refreshUpdates, noteUpdates: setUpdates }),
+    [api, user, store, system, bootedAt, updates, refreshUpdates],
   )
   return createElement(DataContext.Provider, { value }, children)
 }
@@ -66,6 +75,8 @@ export function useStats<T>(select?: (s: Stats) => T): T | Stats {
 }
 
 export const useSystem = () => useData().system
+
+export const useBootedAt = () => useData().bootedAt
 /** The server, for apps that ask it things themselves (Containers, Console, Terminal). */
 export const useApi = () => useData().api
 /** The signed-in user; `admin` decides what the apps offer. */

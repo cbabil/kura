@@ -1,0 +1,19 @@
+# ntfy, as Kura's App Catalog installs it (ADR-032, ADR-042). The KURA_
+# values come from the .env beside this file; images are pinned and move
+# with Kura's releases.
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2.38.3
+    container_name: ntfy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    command: serve
+    environment:
+      TZ: ${KURA_TZ}
+      NTFY_CACHE_FILE: /var/cache/ntfy/cache.db
+    ports:
+      - "${KURA_PORT}:80/tcp"
+    volumes:
+      - ${KURA_DATA}/cache:/var/cache/ntfy
+      - ${KURA_DATA}/config:/etc/ntfy

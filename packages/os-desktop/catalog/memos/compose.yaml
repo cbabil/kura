@@ -1,0 +1,16 @@
+# Memos, as Kura's App Catalog installs it (ADR-032, ADR-042). The KURA_
+# values come from the .env beside this file; images are pinned and move
+# with Kura's releases.
+services:
+  memos:
+    image: neosmemo/memos:26.11.3
+    container_name: memos
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${KURA_TZ}
+    ports:
+      - "${KURA_PORT}:5230/tcp"
+    volumes:
+      - ${KURA_DATA}/memos:/var/opt/memos

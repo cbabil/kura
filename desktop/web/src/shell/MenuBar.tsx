@@ -1,6 +1,7 @@
 /**
  * The menu bar: the 蔵 menu, the active app's name and menus, and on the
- * right temperature, connection, the theme switch, search and the clock.
+ * right temperature, connection, the status panel's button, the theme
+ * switch, search and the clock.
  * Menu items carry their own actions; the bar only runs the one chosen.
  */
 import { useEffect, useState, type MouseEvent } from 'react'
@@ -12,6 +13,7 @@ import { useI18n } from '../i18n'
 import { MINCHO, type Mode } from '../theme'
 import { MENU_BAR } from './layout'
 import { useStats, useUpdates } from './DesktopData'
+import { STATUS_TOGGLE } from './StatusPanel'
 
 interface Props {
   appName: string
@@ -24,6 +26,9 @@ interface Props {
   onLauncher(): void
   /** Opens where updates are installed. */
   onUpdates(): void
+  /** Whether the status panel shows, and its button. */
+  status: boolean
+  onStatus(): void
 }
 
 export function Clock() {
@@ -123,6 +128,10 @@ export function MenuBar(p: Props) {
       </Menu>
       <Box sx={{ marginInlineStart: 'auto', display: 'flex', alignItems: 'center', gap: { xs: '8px', sm: '14px' }, paddingInlineEnd: 1, flexShrink: 0 }}>
         <StatusArea />
+        <IconButton size="small" aria-label={t('glance.title')} aria-expanded={p.status} onClick={p.onStatus}
+          {...{ [STATUS_TOGGLE]: '' }} sx={p.status ? { color: 'primary.light' } : undefined}>
+          <Glyph name="pulse" size={15} />
+        </IconButton>
         <IconButton size="small" aria-label={t(p.mode === 'dark' ? 'status.light' : 'status.dark')} onClick={p.onToggleTheme}>
           <Glyph name={p.mode === 'dark' ? 'sun' : 'moon'} size={15} />
         </IconButton>

@@ -1,0 +1,12 @@
+{
+  "id": "stirling-pdf",
+  "name": "Stirling-PDF",
+  "version": "3.5.0",
+  "port": 8085,
+  "fixedPorts": [],
+  "shared": [],
+  "homepage": "https://www.stirlingpdf.com",
+  "category": "documents",
+  "memoryMb": 4096,
+  "https": true
+}

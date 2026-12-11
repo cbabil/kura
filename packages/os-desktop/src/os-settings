@@ -120,11 +120,10 @@ cmd_hostname() {
         [ "${tries}" -lt 30 ] || fail "the name was recorded but is not applied yet"
         sleep 0.5
     done
-    # The certificate names the host: make a new one, then let the desktop
-    # take it. A moment later, so this command's answer still gets back.
-    rm -f "${STATE}/desktop/tls.crt" "${STATE}/desktop/tls.key" "${STATE}/desktop/fingerprint"
-    systemd-run --on-active=3 --collect /bin/sh -c \
-        "systemctl restart ${BRAND}-desktop-cert.service && systemctl try-restart ${BRAND}-desktopd.service"
+    # The certificate names the host: its command makes a new one, signed by
+    # the same authority, and tells the desktop (ADR-044). A moment later,
+    # so this command's answer still gets back.
+    systemd-run --on-active=3 --collect systemctl restart "${BRAND}-desktop-cert.service"
 }
 
 cmd_timezone() {

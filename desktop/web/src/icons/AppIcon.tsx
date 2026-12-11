@@ -35,6 +35,11 @@ interface Props {
 export function AppIcon({ app, name, size }: Props) {
   const src = ICONS[app]
   if (src) return <img src={src} width={size} height={size} alt="" draggable={false} style={{ display: 'block' }} />
+  return <InitialTile name={name} size={size} />
+}
+
+/** The icon of an app that has none drawn: its initial on a colour of its own. */
+export function InitialTile({ name, size }: { name: string; size: number }) {
   const hue = hueFor(name)
   return (
     <span

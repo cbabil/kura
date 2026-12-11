@@ -3,6 +3,7 @@
 
 mod api;
 mod auth;
+mod authority;
 mod browser;
 mod catalog;
 mod containers;
@@ -15,7 +16,7 @@ mod settings;
 mod stats;
 mod terminal;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use axum::Router;
@@ -47,6 +48,9 @@ pub struct AppState {
     pub limiter: RateLimiter,
     pub helper: Arc<dyn Helper>,
     pub prefs: PrefsStore,
+    /// Holds what `kura-desktop-cert` made: the certificate, and the
+    /// authority's root to hand out.
+    pub state_dir: PathBuf,
     pub hub: Arc<StatsHub>,
     pub root: SysRoot,
     /// "https", or "http" in a dev-auth build run with `--http`.
@@ -90,6 +94,7 @@ impl AppState {
             limiter: RateLimiter::new(),
             helper,
             prefs: PrefsStore::new(state_dir.join("prefs")),
+            state_dir: state_dir.to_owned(),
             hub,
             root,
             scheme: "https",
@@ -110,6 +115,8 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/api/session", get(auth::session))
         .route("/api/login", post(auth::login).layer(DefaultBodyLimit::max(MAX_LOGIN_BYTES)))
         .route("/api/logout", post(auth::logout))
+        .route("/ca.crt", get(authority::certificate))
+        .route("/api/authority", get(authority::fingerprint))
         .route("/api/system", get(api::system))
         // Prefs::parse owns the size limit, so an oversized body gets the JSON 413.
         .route("/api/prefs", get(api::get_prefs).put(api::put_prefs))
@@ -134,6 +141,7 @@ pub fn router(state: Arc<AppState>) -> Router {
             "/api/catalog",
             get(catalog::read).post(catalog::change).layer(DefaultBodyLimit::max(catalog::MAX_BYTES)),
         )
+        .route("/api/catalog/sign-in", post(catalog::sign_in).layer(DefaultBodyLimit::max(catalog::MAX_BYTES)))
         .route("/api/files", get(files::list).post(files::change).layer(DefaultBodyLimit::max(files::MAX_BYTES)))
         .route("/api/files/trash", get(files::trash))
         // An upload is as long as the file: the agent takes it in pieces.

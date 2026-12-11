@@ -1,14 +1,21 @@
-# Makes the desktop's own HTTPS certificate once, after first boot set the
-# hostname (ADR-023). Its fingerprint is on the login screen.
+# Makes Kura's certificate authority once and keeps the desktop's HTTPS
+# certificate good (ADR-044): at boot after first boot set the hostname, at
+# an upgrade, after a host name change, and every week from the timer. It
+# changes nothing while the certificate is good.
 [Unit]
 Description=__BRAND_NAME__ Desktop certificate
 After=__BRAND__-firstboot.service systemd-tmpfiles-setup.service
-ConditionPathExists=!/var/lib/__BRAND__/desktop/tls.crt
 
 [Service]
 Type=oneshot
-RemainAfterExit=yes
 ExecStart=/usr/lib/__BRAND__/__BRAND__-desktop-cert /var/lib/__BRAND__/desktop __BRAND__-desktop
+# The desktop waits for this at boot: it may not hang
+TimeoutStartSec=120
+# Root, but it writes only its own files, and /run for the root's key and
+# to ask systemd for the reload
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/__BRAND__ /run
 
 [Install]
 WantedBy=multi-user.target

@@ -1,0 +1,18 @@
+# FreshRSS, as Kura's App Catalog installs it (ADR-032, ADR-042). The KURA_
+# values come from the .env beside this file; images are pinned and move
+# with Kura's releases.
+services:
+  freshrss:
+    image: freshrss/freshrss:1.31.0
+    container_name: freshrss
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${KURA_TZ}
+      CRON_MIN: "3,33"
+    ports:
+      - "${KURA_PORT}:80/tcp"
+    volumes:
+      - ${KURA_DATA}/data:/var/www/FreshRSS/data
+      - ${KURA_DATA}/extensions:/var/www/FreshRSS/extensions

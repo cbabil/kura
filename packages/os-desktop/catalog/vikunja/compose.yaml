@@ -1,0 +1,21 @@
+# Vikunja, as Kura's App Catalog installs it (ADR-032, ADR-042). The KURA_
+# values come from the .env beside this file; images are pinned and move
+# with Kura's releases.
+services:
+  vikunja:
+    image: vikunja/vikunja:2.8.0
+    container_name: vikunja
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      VIKUNJA_SERVICE_TIMEZONE: ${KURA_TZ}
+      VIKUNJA_SERVICE_SECRET: ${KURA_SECRET_SERVICE}
+      VIKUNJA_CORS_ENABLE: "false"
+      VIKUNJA_DATABASE_TYPE: sqlite
+      VIKUNJA_DATABASE_PATH: /db/vikunja.db
+    ports:
+      - "${KURA_PORT}:3456/tcp"
+    volumes:
+      - ${KURA_DATA}/files:/app/vikunja/files
+      - ${KURA_DATA}/db:/db

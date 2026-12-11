@@ -155,6 +155,7 @@ else
     check "desktop: HTTPS on 443 serves the interface" wait_for "desktop" desktop_https
     check "desktop: the certificate served is the device's own" desktop_cert_matches
     check "desktop: the login screen shows its fingerprint" wait_for "fingerprint on the login screen" desktop_cert_shown
+    check "desktop: a client that trusts Kura's certificate gets no warning" desktop_cert_trusted
     check "desktop: signs in with the login user's password" desktop_signin
     check "desktop: a wrong password is refused" desktop_wrong_password_refused
     check "desktop: a request without X-Kura-Request is refused" desktop_csrf_refused

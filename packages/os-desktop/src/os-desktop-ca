@@ -1,0 +1,77 @@
+#!/bin/bash
+# os-desktop-ca — Kura's own certificate authority (ADR-044). Sourced by
+# os-desktop-cert; defines functions only.
+#
+# The authority is a root and one intermediate, in ${CA} (root's alone):
+#   root.crt           what the owner downloads and trusts, once per device
+#   intermediate.crt   signed by the root, and limited to names under
+#   intermediate.key   .local and to localhost, and to no IP address
+# The root's key is deleted as soon as the intermediate is signed. What is
+# left on the device can then only sign names of the home network: stolen,
+# it cannot pose as a public site to a device that trusts Kura.
+
+CA_DAYS=7300
+EC=(-newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes)
+
+# ca_present: the authority is whole
+ca_present() { [ -s "${CA}/root.crt" ] && [ -s "${CA}/intermediate.crt" ] && [ -s "${CA}/intermediate.key" ]; }
+
+# ca_make <host>: makes the authority. Only when there is none whole: a new
+# one has to be trusted again on every device. The root's key is made in
+# memory (/run on a device; ${SCRATCH}, which the caller removes on any
+# exit) and never reaches a disk. Every step is checked here: the caller's
+# `set -e` does not reach into a function in every place it may be called.
+ca_make() {
+    local host="$1" new memory="${DESKTOP_CA_SCRATCH:-/run}"
+    [ -d "${memory}" ] && [ -w "${memory}" ] || { echo "ERROR: no place in memory (${memory}) for the root's key" >&2; return 1; }
+    install -d -m 0700 "${CA}" || return 1
+    SCRATCH="$(mktemp -d "${memory}/${BRAND}-ca.XXXXXX")" && [ -n "${SCRATCH}" ] || return 1
+    new="$(mktemp -d "${CA}/.new.XXXXXX")" && [ -n "${new}" ] || return 1
+    cat > "${new}/ext" <<EXT || return 1
+[req]
+distinguished_name = dn
+prompt = no
+[dn]
+O = ${BRAND_NAME}
+[root]
+basicConstraints = critical, CA:TRUE, pathlen:1
+keyUsage = critical, keyCertSign, cRLSign
+subjectKeyIdentifier = hash
+[intermediate]
+basicConstraints = critical, CA:TRUE, pathlen:0
+keyUsage = critical, keyCertSign, cRLSign
+extendedKeyUsage = serverAuth
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid
+nameConstraints = critical, permitted;DNS:local, permitted;DNS:localhost, excluded;IP:0.0.0.0/0.0.0.0, excluded;IP:0:0:0:0:0:0:0:0/0:0:0:0:0:0:0:0
+EXT
+    (
+        umask 077
+        openssl req -x509 "${EC[@]}" -keyout "${SCRATCH}/root.key" -out "${new}/root.crt" -days "${CA_DAYS}" \
+            -subj "/O=${BRAND_NAME}/CN=${BRAND_NAME} authority of ${host}" \
+            -config "${new}/ext" -extensions root 2> /dev/null &&
+        openssl req -new "${EC[@]}" -keyout "${new}/intermediate.key" -out "${new}/csr" \
+            -subj "/O=${BRAND_NAME}/CN=${BRAND_NAME} home network of ${host}" 2> /dev/null &&
+        openssl x509 -req -in "${new}/csr" -CA "${new}/root.crt" -CAkey "${SCRATCH}/root.key" -CAcreateserial \
+            -days "${CA_DAYS}" -extfile "${new}/ext" -extensions intermediate -out "${new}/intermediate.crt" 2> /dev/null
+    ) || { rm -rf "${SCRATCH}" "${new}"; return 1; }
+    rm -rf "${SCRATCH}"
+    chmod 0600 "${new}/intermediate.key" && chmod 0644 "${new}/root.crt" "${new}/intermediate.crt" &&
+        rm -f "${CA}/serial" &&
+        # The intermediate last: with it the authority is whole
+        mv -f "${new}/root.crt" "${new}/intermediate.key" "${CA}/" && mv -f "${new}/intermediate.crt" "${CA}/" ||
+        { rm -rf "${new}"; return 1; }
+    rm -rf "${new}"
+    echo "Certificate authority made."
+}
+
+# ca_sign <csr> <ext-file> <days> <out>: a certificate of the intermediate's
+ca_sign() {
+    openssl x509 -req -in "$1" -CA "${CA}/intermediate.crt" -CAkey "${CA}/intermediate.key" \
+        -CAserial "${CA}/serial" -CAcreateserial -days "$3" -extfile "$2" -out "$4" 2> /dev/null
+}
+
+# ca_signed <certificate>: it is one this authority signed
+ca_signed() {
+    openssl verify -CAfile "${CA}/root.crt" -untrusted "${CA}/intermediate.crt" "$1" > /dev/null 2>&1
+}

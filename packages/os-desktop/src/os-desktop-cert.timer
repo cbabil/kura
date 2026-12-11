@@ -1,0 +1,12 @@
+# Looks at the desktop's certificate every week and renews it when under a
+# month is left (ADR-044). It lasts 397 days.
+[Unit]
+Description=__BRAND_NAME__ Desktop certificate, weekly
+
+[Timer]
+OnCalendar=weekly
+RandomizedDelaySec=6h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

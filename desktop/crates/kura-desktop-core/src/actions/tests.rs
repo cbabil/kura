@@ -39,4 +39,7 @@ fn arguments_refuse_what_they_do_not_know() {
     assert!(serde_json::from_str::<PowerArgs>(r#"{"how":"restart","force":true}"#).is_err());
     assert!(serde_json::from_str::<UpdateArgs>(r#"{"what":"install; reboot"}"#).is_err());
     assert!(serde_json::from_str::<LogsArgs>(r#"{"id":"a"}"#).is_err());
+    assert_eq!(serde_json::from_str::<SignInArgs>(r#"{"id":"grafana","current":"pw"}"#).unwrap().id, "grafana");
+    assert!(serde_json::from_str::<SignInArgs>(r#"{"id":"grafana"}"#).is_err());
+    assert!(serde_json::from_str::<SignInArgs>(r#"{"id":"grafana","current":"pw","secret":"DB"}"#).is_err());
 }

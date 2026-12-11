@@ -4,8 +4,10 @@
  */
 import { ApiError, type Api, type SettingChange, type Settings, type User } from './types'
 
-type Part = Pick<Api, 'settings' | 'changeSetting' | 'changePassword'>
+type Part = Pick<Api, 'authority' | 'settings' | 'changeSetting' | 'changePassword'>
 
+/** The mock authority's fingerprint: 32 bytes, as openssl prints them. */
+const MOCK_AUTHORITY = '5F:1C:' + Array.from({ length: 30 }, (_, i) => (i * 7 + 16).toString(16).toUpperCase().padStart(2, '0')).join(':')
 const HOST = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
 const USER = /^[a-z_][a-z0-9_-]{0,31}$/
 const SSID = /^[a-zA-Z0-9][a-zA-Z0-9 _.-]*$/
@@ -92,6 +94,10 @@ export function createMockSettings(currentUser: () => User | null, host: string,
     if (!currentUser()?.admin) throw new ApiError('admin')
   }
   return {
+    async authority() {
+      if (!currentUser()) throw new ApiError('signed_out')
+      return { fingerprint: MOCK_AUTHORITY }
+    },
     async settings() {
       admin()
       return structuredClone(state)

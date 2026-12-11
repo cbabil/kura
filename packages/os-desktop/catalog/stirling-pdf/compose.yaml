@@ -1,0 +1,20 @@
+# Stirling-PDF, as Kura's App Catalog installs it (ADR-032, ADR-042). The KURA_
+# values come from the .env beside this file; images are pinned and move
+# with Kura's releases.
+services:
+  stirling-pdf:
+    image: stirlingtools/stirling-pdf:3.5.0
+    container_name: stirling-pdf
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${KURA_TZ}
+    ports:
+      - "${KURA_PORT}:8080/tcp"
+    volumes:
+      - ${KURA_DATA}/configs:/configs
+      - ${KURA_DATA}/storage:/storage
+      - ${KURA_DATA}/logs:/logs
+      - ${KURA_DATA}/custom:/customFiles
+      - ${KURA_DATA}/pipeline:/pipeline

@@ -1,0 +1,17 @@
+# Kavita, as Kura's App Catalog installs it (ADR-032, ADR-042). The KURA_
+# values come from the .env beside this file; images are pinned and move
+# with Kura's releases.
+services:
+  kavita:
+    image: jvmilazz0/kavita:0.9.1
+    container_name: kavita
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${KURA_TZ}
+    ports:
+      - "${KURA_PORT}:5000/tcp"
+    volumes:
+      - ${KURA_DATA}/config:/kavita/config
+      - ${KURA_DATA}/library:/library

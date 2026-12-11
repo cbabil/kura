@@ -98,6 +98,10 @@ async fn changes_need_the_kura_header_and_this_origin() {
         strip("origin", None),
         strip("origin", Some("https://evil.example")),
         strip("origin", Some("http://kura.local")),
+        // An app's page: the same site for a browser, which sends it the
+        // session cookie, so this check is what keeps it out (ADR-045)
+        strip("origin", Some("https://kura.local:30443")),
+        strip("origin", Some("http://kura.local:8096")),
     ];
     for req in cases {
         let (res, body) = app.send(req).await;

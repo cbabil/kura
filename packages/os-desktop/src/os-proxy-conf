@@ -1,0 +1,87 @@
+#!/bin/bash
+# __BRAND__-proxy-conf — HTTPS for apps (ADR-045): writes the proxy's
+# configuration from the apps installed and has the proxy take it. Run as
+# root by __BRAND__-apps after every install, update and removal; safe to
+# run at any time.
+#
+# An app has HTTPS when its /srv/apps/<id>/.env names a KURA_TLS_PORT (one
+# of 30443 to 30542, given by __BRAND__-apps). The proxy answers that port
+# with Kura's certificate and passes the request to the app's own port on
+# this device. With no such app there is no configuration and the proxy is
+# stopped. The same when nginx refuses the configuration: one that names
+# apps as they were is not kept, and the desktop offers HTTPS only for the
+# ports the configuration in place has.
+#
+# Usage: __BRAND__-proxy-conf
+
+set -euo pipefail
+
+ROOT="${PROXY_ROOT:-}"   # a test's root folder; empty on a device
+BRAND="__BRAND__"
+HERE="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+APPS="${ROOT}/srv/apps"
+STATE="${ROOT}/var/lib/${BRAND}/proxy"
+CONF="${STATE}/nginx.conf"
+UNIT="${BRAND}-proxy.service"
+ID_RE='^[a-z][a-z0-9-]{1,30}$'
+TLS_FIRST=30443
+TLS_LAST=30542
+
+# value <env file> <name>: the number that name has in the file; nothing
+# when it has none or it is not a number
+value() {
+    local found
+    found="$(sed -n "s/^$2=//p" "$1" | head -n 1)"
+    [[ "${found}" =~ ^[0-9]{4,5}$ ]] && echo "${found}"
+}
+
+# servers: a server for each app with an HTTPS port, in the apps' order.
+# Only what Kura writes is taken: a name, and two ports in their ranges; a
+# port a first app has is not given to a second.
+servers() {
+    local env id port tls seen=" "
+    for env in "${APPS}"/*/.env; do
+        [ -f "${env}" ] || continue
+        id="$(basename "$(dirname "${env}")")"
+        [[ "${id}" =~ ${ID_RE} ]] || continue
+        port="$(value "${env}" KURA_PORT)" && tls="$(value "${env}" KURA_TLS_PORT)" || continue
+        [ "${port}" -ge 1024 ] && [ "${port}" -le 65535 ] || continue
+        [ "${tls}" -ge "${TLS_FIRST}" ] && [ "${tls}" -le "${TLS_LAST}" ] || continue
+        case "${seen}" in *" ${tls} "*) continue ;; esac
+        seen="${seen}${tls} "
+        printf '\n    # %s\n    server {\n        listen %s ssl;\n        location / {\n            proxy_pass http://127.0.0.1:%s;\n        }\n    }\n' \
+            "${id}" "${tls}" "${port}"
+    done
+}
+
+# off: no configuration, and the proxy stopped
+off() {
+    rm -f "${CONF}" "${CONF}.new"
+    systemctl stop "${UNIT}" 2> /dev/null || true
+}
+
+main() {
+    local blocks
+    blocks="$(servers)"
+    if [ -z "${blocks}" ]; then
+        off
+        echo "No app has HTTPS; the proxy is stopped."
+        return 0
+    fi
+    if [ ! -s "${STATE}/tls.crt" ] || [ ! -s "${STATE}/tls.key" ]; then
+        off
+        echo "ERROR: there is no certificate for the proxy yet; the proxy is stopped" >&2
+        return 1
+    fi
+    (umask 077 && { cat "${HERE}/${BRAND}-proxy.conf" && printf '%s\n}\n' "${blocks}"; } > "${CONF}.new")
+    if ! nginx -t -q -c "${CONF}.new"; then
+        off
+        echo "ERROR: nginx refused the proxy's configuration; the proxy is stopped" >&2
+        return 1
+    fi
+    mv -f "${CONF}.new" "${CONF}"
+    systemctl reload-or-restart "${UNIT}"
+    echo "The proxy has the apps' HTTPS ports."
+}
+
+main "$@"

@@ -96,3 +96,45 @@ fn small_pages_turns_huge_pages_off_where_there_are_any() {
     #[cfg(target_os = "linux")]
     assert!(rustix::thread::transparent_huge_pages_are_disabled().unwrap());
 }
+
+/// The certificate a new connection to `addr` is given, trusting any of `roots`.
+async fn served(addr: SocketAddr, roots: &[&rcgen::CertifiedKey<rcgen::KeyPair>]) -> Vec<u8> {
+    let mut store = rustls::RootCertStore::empty();
+    for root in roots {
+        store.add(root.cert.der().clone()).unwrap();
+    }
+    let client = rustls::ClientConfig::builder().with_root_certificates(store).with_no_client_auth();
+    let tcp = tokio::net::TcpStream::connect(addr).await.unwrap();
+    let name = rustls::pki_types::ServerName::try_from("localhost").unwrap();
+    let stream = tokio_rustls::TlsConnector::from(Arc::new(client)).connect(name, tcp).await.unwrap();
+    stream.get_ref().1.peer_certificates().unwrap()[0].to_vec()
+}
+
+#[tokio::test]
+async fn a_renewed_certificate_is_taken_without_a_restart() {
+    install_crypto();
+    let dir = tempfile::tempdir().unwrap();
+    let (crt, key) = (dir.path().join("tls.crt"), dir.path().join("tls.key"));
+    let put = |cert: &rcgen::CertifiedKey<rcgen::KeyPair>| {
+        std::fs::write(&crt, cert.cert.pem()).unwrap();
+        std::fs::write(&key, cert.signing_key.serialize_pem()).unwrap();
+    };
+    let old = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
+    let new = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
+    put(&old);
+    let tls = RustlsConfig::from_pem_file(&crt, &key).await.unwrap();
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let (router, _dir) = app();
+    tokio::spawn(serve_tls(listener, tls.clone(), router));
+    assert_eq!(served(addr, &[&old, &new]).await, old.cert.der().to_vec());
+
+    put(&new);
+    renew::reload(&tls, &crt, &key).await;
+    assert_eq!(served(addr, &[&old, &new]).await, new.cert.der().to_vec());
+
+    // One that cannot be read leaves the server on the certificate it has
+    std::fs::write(&crt, "not a certificate").unwrap();
+    renew::reload(&tls, &crt, &key).await;
+    assert_eq!(served(addr, &[&old, &new]).await, new.cert.der().to_vec());
+}

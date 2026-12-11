@@ -9,6 +9,7 @@ import type { Settings } from '../../api'
 import { useI18n, type MessageKey } from '../../i18n'
 import { useApi, useUser } from '../../shell/DesktopData'
 import { Card, SectionTitle, ViewBody } from '../parts'
+import { Authority } from './Authority'
 import { Screens } from './Screens'
 import { ChangeError, refusalKey, useChange, useSettings } from './useSettings'
 
@@ -85,6 +86,7 @@ export function General({ minimized }: { minimized: boolean }) {
   return (
     <ViewBody>
       {useUser().admin && <AdminPart minimized={minimized} />}
+      <Authority />
       <OwnPassword />
     </ViewBody>
   )

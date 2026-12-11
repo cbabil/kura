@@ -1,0 +1,15 @@
+{
+  "id": "immich",
+  "name": "Immich",
+  "version": "3.4.2",
+  "port": 2283,
+  "fixedPorts": [],
+  "shared": [],
+  "homepage": "https://immich.app",
+  "category": "photos",
+  "memoryMb": 6144,
+  "secrets": [
+    "DB"
+  ],
+  "https": true
+}

@@ -1,0 +1,14 @@
+{
+  "id": "navidrome",
+  "name": "Navidrome",
+  "version": "0.65.0",
+  "port": 4533,
+  "fixedPorts": [],
+  "shared": [
+    "music"
+  ],
+  "homepage": "https://www.navidrome.org",
+  "category": "media",
+  "memoryMb": 256,
+  "https": true
+}

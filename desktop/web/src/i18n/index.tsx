@@ -39,6 +39,9 @@ export function pickLanguage(choice: string, browser: readonly string[]): Lang {
 
 export type Vars = Record<string, string | number>
 
+/** Whether `key` is a message: for keys made from data (an app's id). */
+export const hasMessage = (key: string): key is MessageKey => key in en
+
 export interface I18n {
   lang: Lang
   t(key: MessageKey, vars?: Vars): string

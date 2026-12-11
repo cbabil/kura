@@ -94,13 +94,14 @@ mod tests {
     use super::*;
     use crate::authenticate::tests::root;
 
-    const ADMIN_ONLY: [Action; 6] = [
+    const ADMIN_ONLY: [Action; 7] = [
         Action::ControlContainer,
         Action::ContainerLogs,
         Action::ReadJournal,
         Action::StartUpdate,
         Action::Power,
         Action::ReadDrives,
+        Action::ReadAppSignIn,
     ];
 
     fn gate() -> (Gate, tempfile::TempDir) {

@@ -7,12 +7,14 @@ import { useI18n } from '../../i18n'
 const PAPER = { paper: { sx: { width: 420 } } }
 const MIN_PORT = 1024
 const MAX_PORT = 65535
+/** The ports Kura keeps for the apps' HTTPS (ADR-045); the server refuses them too. */
+const TLS_PORTS = [30443, 30542] as const
 
 export function InstallDialog({ app, onInstall, onClose }: { app: CatalogApp; onInstall(port: number): void; onClose(): void }) {
   const { t } = useI18n()
   const [text, setText] = useState(String(app.port))
   const port = /^\d{4,5}$/.test(text) ? Number(text) : 0
-  const valid = port >= MIN_PORT && port <= MAX_PORT
+  const valid = port >= MIN_PORT && port <= MAX_PORT && (port < TLS_PORTS[0] || port > TLS_PORTS[1])
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (valid) onInstall(port)

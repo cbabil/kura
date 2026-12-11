@@ -3,7 +3,8 @@
 //! does it. Each method checks the ticket and the rule itself.
 
 use kura_desktop_core::actions::{
-    Action, ContainerArgs, JournalArgs, LogsArgs, OwnPasswordArgs, PowerArgs, PowerKind, UpdateArgs, UpdateKind,
+    Action, ContainerArgs, JournalArgs, LogsArgs, OwnPasswordArgs, PowerArgs, PowerKind, SignInArgs, UpdateArgs,
+    UpdateKind,
 };
 use kura_desktop_core::catalog::AppChange;
 use kura_desktop_core::containers::{ContainerAction, MAX_LOG_LINES, valid_container_id};
@@ -68,6 +69,7 @@ impl Service {
             Action::ChangeApp => self.change_app(ticket, &parse::<AppChange>(args)?).await.map(done),
             Action::BrowserStop => self.stop_browser(ticket).await.map(done),
             Action::ReadDrives => self.read_drives(ticket).await,
+            Action::ReadAppSignIn => self.read_app_sign_in(ticket, parse::<SignInArgs>(args)?).await,
             Action::ChangeOwnPassword => {
                 self.change_own_password(ticket, parse::<OwnPasswordArgs>(args)?).await.map(done)
             }
