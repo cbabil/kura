@@ -17,7 +17,6 @@ export const settings = {
   'settings.hostname.renamed': "Le serveur s'appelle maintenant {name}. Son certificat est nouveau : ouvrez https://{name}.local et vérifiez l'empreinte sur l'écran de connexion.",
   'settings.authority': 'Certificat de Kura',
   'settings.authority.text': "Ajoutez une fois ce certificat comme certificat de confiance sur un téléphone ou un ordinateur. Kura et ses apps s'y ouvrent ensuite sans avertissement.",
-  'settings.authority.download': 'Télécharger le certificat de Kura',
   'settings.authority.fingerprint': 'Empreinte SHA-256',
   'settings.screen': 'L’écran de ce serveur',
   'settings.screen.on': 'Y afficher Kura Desktop',

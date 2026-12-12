@@ -179,6 +179,9 @@ issue_panel_lines() {
         [ -z "${LOGIN_MDNS:-}" ] || [ -z "${LOGIN_HOST:-}" ] || desktop="${LOGIN_HOST}.local"
         [ -z "${desktop}" ] || issue_row Desktop "${ISSUE_LIGHT}" "https://${desktop}" "${w}"
         issue_row Cert "${ISSUE_TEXT}" "SHA-256 $(issue_short_fp "${LOGIN_DESKTOP_FP}")" "${w}"
+        # Kura's own authority, to compare before a device trusts it (ADR-046)
+        [ -z "${LOGIN_CA_FP:-}" ] ||
+            issue_row Trust "${ISSUE_TEXT}" "SHA-256 $(issue_short_fp "${LOGIN_CA_FP}")" "${w}"
     fi
     [ -z "${LOGIN_PASSWORD:-}" ] ||
         issue_row Password "${ISSUE_AMBER}" "${LOGIN_PASSWORD} · one-time, choose yours at login" "${w}"

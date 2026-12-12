@@ -79,6 +79,8 @@ status() {
 }
 
 status 401 "${base}/api/session"
+# The page that tells a device how to trust Kura (ADR-046) needs no sign-in
+status 200 "${base}/trust"
 desktop_login_body "${user}" "${password}" | status 403 "${DESKTOP_POST[@]}" "${base}/api/login"
 desktop_login_body "${user}" wrong | status 401 "${DESKTOP_CHANGE[@]}" "${DESKTOP_POST[@]}" "${base}/api/login"
 desktop_login_body root "${password}" | status 401 "${DESKTOP_CHANGE[@]}" "${DESKTOP_POST[@]}" "${base}/api/login"

@@ -12,6 +12,11 @@ function setup(api: Api = createMockApi()) {
 }
 
 describe('SignIn', () => {
+  it('leads to the page that stops the certificate warning', () => {
+    setup()
+    expect(screen.getByRole('link', { name: 'Stop this warning on this device' })).toHaveAttribute('href', '/trust')
+  })
+
   it('shows the host and keeps the button off until both fields are filled', async () => {
     const { user, button } = setup()
     expect(await screen.findByText('kura-nuc.local')).toBeInTheDocument()

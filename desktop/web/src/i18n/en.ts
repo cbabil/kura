@@ -10,6 +10,7 @@ import { catalog } from './en.catalog'
 import { files } from './en.files'
 import { health } from './en.health'
 import { settings } from './en.settings'
+import { trust } from './en.trust'
 
 export const en = {
   // Brand (the name and the kanji stay as they are in every language)
@@ -189,6 +190,7 @@ export const en = {
   ...files,
   ...health,
   ...settings,
+  ...trust,
 
   // Size units, smallest first (binary multiples)
   'unit.b': 'B',

@@ -120,7 +120,7 @@ kura_issue_env() {
 
 @test "kura-issue: the desktop goes by name only while the name is really answered" {
     kura_issue_env
-    printf 'AA:BB\n' > "${BATS_TEST_TMPDIR}/fp"
+    printf '%s\n' "$(printf 'AA:%.0s' {1..31})BB" > "${BATS_TEST_TMPDIR}/fp"
     export KURA_DESKTOP_FINGERPRINT="${BATS_TEST_TMPDIR}/fp"
     hostname() { echo attic; }
     # avahi runs (the stubbed systemctl says yes to everything), port closed
@@ -284,6 +284,46 @@ FP="4F:9A:3B:10:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:7
     file_has "${KURA_ISSUE}" "SHA-256 4F:9A:3B:10 .. 7E:C2:18:05"
     rm "${BATS_TEST_TMPDIR}/fingerprint"
     run "${REPO_ROOT}/scripts/common/kura-issue"
+    ! file_has "${KURA_ISSUE}" "https://"
+}
+
+CA_FP="A1:B2:C3:D4:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:0A:0B:0C:0D"
+
+@test "desktop: the fingerprint of Kura's own certificate, to compare before trusting it (ADR-046)" {
+    LOGIN_DESKTOP_FP="${FP}"
+    LOGIN_CA_FP="${CA_FP}"
+    run kura_issue
+    output_has "Trust"
+    output_has "SHA-256 A1:B2:C3:D4 .. 0A:0B:0C:0D"
+    output_has "SHA-256 4F:9A:3B:10 .. 7E:C2:18:05"
+    # None without an authority, and none without a desktop to open
+    LOGIN_CA_FP=""
+    run kura_issue
+    ! output_has "Trust"
+    LOGIN_DESKTOP_FP=""
+    LOGIN_CA_FP="${CA_FP}"
+    run kura_issue
+    ! output_has "A1:B2:C3:D4"
+}
+
+@test "kura-issue: reads the authority's fingerprint, and only one that is a fingerprint" {
+    kura_issue_env
+    echo "${FP}" > "${BATS_TEST_TMPDIR}/fingerprint"
+    echo "${CA_FP}" > "${BATS_TEST_TMPDIR}/ca-fingerprint"
+    export KURA_DESKTOP_FINGERPRINT="${BATS_TEST_TMPDIR}/fingerprint"
+    export KURA_CA_FINGERPRINT="${BATS_TEST_TMPDIR}/ca-fingerprint"
+    run "${REPO_ROOT}/scripts/common/kura-issue"
+    [ "$status" -eq 0 ]
+    file_has "${KURA_ISSUE}" "SHA-256 A1:B2:C3:D4 .. 0A:0B:0C:0D"
+    # The desktop's server owns that folder: what it could write there is not shown as it is
+    printf '\\4 \033[31m owned\n' > "${BATS_TEST_TMPDIR}/ca-fingerprint"
+    run "${REPO_ROOT}/scripts/common/kura-issue"
+    [ "$status" -eq 0 ]
+    ! file_has "${KURA_ISSUE}" "owned"
+    ! file_has "${KURA_ISSUE}" "Trust"
+    cp "${BATS_TEST_TMPDIR}/ca-fingerprint" "${BATS_TEST_TMPDIR}/fingerprint"
+    run "${REPO_ROOT}/scripts/common/kura-issue"
+    ! file_has "${KURA_ISSUE}" "owned"
     ! file_has "${KURA_ISSUE}" "https://"
 }
 

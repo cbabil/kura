@@ -10,8 +10,8 @@ import { useI18n } from '../../i18n'
 import { useApi } from '../../shell/DesktopData'
 import { Card, SectionTitle } from '../parts'
 
-/** Where the server hands the certificate out, signed in or not. */
-const CERTIFICATE = '/ca.crt'
+/** The page with the steps and the file for the device at hand (ADR-046), signed in or not. */
+const TRUST = '/trust'
 
 export function Authority() {
   const api = useApi()
@@ -29,7 +29,7 @@ export function Authority() {
     <Card sx={{ mb: 2 }}>
       <SectionTitle>{t('settings.authority')}</SectionTitle>
       <Box sx={{ fontSize: 12.5, color: 'text.secondary', mb: 1.5 }}>{t('settings.authority.text')}</Box>
-      <Button variant="contained" href={CERTIFICATE}>{t('settings.authority.download')}</Button>
+      <Button variant="contained" href={TRUST} target="_blank" rel="noopener">{t('settings.authority.setup')}</Button>
       <Box sx={{ fontSize: 12.5, color: 'text.secondary', mt: 1.5 }}>{t('settings.authority.fingerprint')}</Box>
       <Box sx={{ fontFamily: 'monospace', fontSize: 12, overflowWrap: 'anywhere' }}>{fingerprint}</Box>
     </Card>

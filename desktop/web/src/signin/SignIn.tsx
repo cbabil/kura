@@ -3,7 +3,7 @@
  * and passwords, checked by kura-helper through PAM on the server.
  */
 import { useEffect, useState, type FormEvent } from 'react'
-import { Alert, Box, Button, InputBase } from '@mui/material'
+import { Alert, Box, Button, InputBase, Link } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import type { Api, LoginError, User } from '../api'
 import { useI18n, type MessageKey } from '../i18n'
@@ -75,6 +75,8 @@ export function SignIn({ api, onSignedIn }: Props) {
         <Box sx={{ fontSize: 12, color: 'text.secondary', mt: 3, lineHeight: 1.6 }}>
           {t('signin.same')}<br />
           {t('signin.cert')}
+          <br />
+          <Link href="/trust">{t('signin.trust')}</Link>
         </Box>
       </Box>
     </Box>

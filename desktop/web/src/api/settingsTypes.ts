@@ -35,6 +35,8 @@ export interface Person {
 export interface Authority {
   /** The root certificate's SHA-256, as a device shows it once trusted. */
   fingerprint: string
+  /** The name its certificates are for, `<host>.local`, when the device has a plain one. */
+  name?: string
 }
 
 /** GET /api/settings (administrators). */

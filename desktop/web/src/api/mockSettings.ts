@@ -94,9 +94,9 @@ export function createMockSettings(currentUser: () => User | null, host: string,
     if (!currentUser()?.admin) throw new ApiError('admin')
   }
   return {
+    // For anyone: the page that tells a device how to trust Kura shows it (ADR-046)
     async authority() {
-      if (!currentUser()) throw new ApiError('signed_out')
-      return { fingerprint: MOCK_AUTHORITY }
+      return { fingerprint: MOCK_AUTHORITY, name: `${host}.local` }
     },
     async settings() {
       admin()
