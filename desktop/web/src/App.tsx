@@ -11,6 +11,7 @@ import { watchSession } from './api/watchSession'
 import { dirOf, I18nProvider, pickLanguage, useI18n } from './i18n'
 import { Desktop } from './shell/Desktop'
 import { SignIn } from './signin/SignIn'
+import { Trust } from './trust/Trust'
 import { makeTheme, type Mode } from './theme'
 import { usePrefs } from './usePrefs'
 
@@ -34,6 +35,9 @@ export function App({ api }: { api: Api }) {
     api.session().then(setUser, () => setUser(null))
   }, [api])
 
+  // How a device comes to trust Kura's certificate (ADR-046): for anyone, signed in or not
+  const trust = location.pathname === '/trust'
+
   // A request refused because the session ended brings the sign-in page back
   const watched = useMemo(() => watchSession(api, () => setUser(null)), [api])
 
@@ -46,8 +50,9 @@ export function App({ api }: { api: Api }) {
     <I18nProvider lang={lang}>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        {user === null && <SignIn api={api} onSignedIn={setUser} />}
-        {user && <Desktop api={watched} user={user} prefs={prefs} mode={mode} onPrefs={update} onSignOut={signOut} />}
+        {trust && <Trust api={api} />}
+        {!trust && user === null && <SignIn api={api} onSignedIn={setUser} />}
+        {!trust && user && <Desktop api={watched} user={user} prefs={prefs} mode={mode} onPrefs={update} onSignOut={signOut} />}
         <SaveFailed open={saveFailed} onClose={dismissSaveError} />
       </ThemeProvider>
     </I18nProvider>

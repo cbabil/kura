@@ -17,7 +17,6 @@ export const settings = {
   'settings.hostname.renamed': 'The server is now {name}. Its certificate is new: open https://{name}.local and check the fingerprint on the login screen.',
   'settings.authority': "Kura's certificate",
   'settings.authority.text': 'Add this certificate to a phone or computer as trusted, once. Kura and its apps then open there without a warning.',
-  'settings.authority.download': "Download Kura's certificate",
   'settings.authority.fingerprint': 'SHA-256 fingerprint',
   'settings.screen': 'This server’s own screen',
   'settings.screen.on': 'Show Kura Desktop on it',

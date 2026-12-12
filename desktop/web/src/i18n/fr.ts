@@ -6,6 +6,7 @@ import { catalog } from './fr.catalog'
 import { files } from './fr.files'
 import { health } from './fr.health'
 import { settings } from './fr.settings'
+import { trust } from './fr.trust'
 
 export const fr: Messages = {
   'brand.kicker': 'LA RÉSERVE',
@@ -175,6 +176,7 @@ export const fr: Messages = {
   ...files,
   ...health,
   ...settings,
+  ...trust,
 
   'unit.b': 'o',
   'unit.kb': 'Ko',

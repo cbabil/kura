@@ -12,6 +12,17 @@ async function signIn(api: Api) {
 }
 
 describe('App', () => {
+  it('shows how to trust Kura at /trust, to someone who is not signed in', async () => {
+    window.history.pushState({}, '', '/trust')
+    try {
+      render(<App api={createMockApi()} />)
+      expect(await screen.findByRole('heading', { name: 'Trust Kura on this device' })).toBeInTheDocument()
+      expect(screen.queryByLabelText('User name')).toBeNull()
+    } finally {
+      window.history.pushState({}, '', '/')
+    }
+  })
+
   it('signs in to a desktop with Activity Monitor open, and signs out', async () => {
     const api = createMockApi()
     await signIn(api)

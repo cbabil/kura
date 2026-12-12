@@ -25,6 +25,9 @@ SHADOW_FILE="${KURA_SHADOW:-/etc/shadow}"
 ONE_TIME_PASSWORD="${KURA_ONE_TIME_PASSWORD:-/var/lib/__BRAND__/one-time-password}"
 ISSUE="${KURA_ISSUE:-/etc/issue}"
 DESKTOP_FINGERPRINT="${KURA_DESKTOP_FINGERPRINT:-/var/lib/__BRAND__/desktop/fingerprint}"
+CA_FINGERPRINT="${KURA_CA_FINGERPRINT:-/var/lib/__BRAND__/desktop/ca-fingerprint}"
+# A SHA-256 fingerprint as openssl prints it
+FP_RE='^([0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}$'
 # The login user's uid, as LOGIN_UID in firstboot-setup.sh
 LOGIN_UID=1000
 # Shown with a dot each (motd/40-status also shows the config unit)
@@ -100,8 +103,20 @@ if systemctl is-active --quiet avahi-daemon.service 2>/dev/null &&
     LOGIN_MDNS="yes"
 fi
 # Kura Desktop's certificate (os-desktop-cert), once made
-LOGIN_DESKTOP_FP=""
-[ -f "${DESKTOP_FINGERPRINT}" ] && read -r LOGIN_DESKTOP_FP < "${DESKTOP_FINGERPRINT}"
+# fingerprint_in <file>: the fingerprint it holds. The desktop's server owns
+# that folder, and this screen is written by root and read by agetty, which
+# acts on backslashes: anything but a fingerprint is not shown.
+fingerprint_in() {
+    local found=""
+    # No more than a fingerprint is long: the file could be anything
+    [ -f "$1" ] && IFS= read -r -n 96 found < "$1"
+    [[ "${found}" =~ ${FP_RE} ]] && printf '%s' "${found}"
+    return 0
+}
+LOGIN_DESKTOP_FP="$(fingerprint_in "${DESKTOP_FINGERPRINT}")"
+# Kura's own certificate authority (ADR-044), which a device is told to
+# trust (ADR-046): shown here so it can be compared before that
+LOGIN_CA_FP="$(fingerprint_in "${CA_FINGERPRINT}")"
 # The one-time password (firstboot-password.sh), until the owner changed it
 LOGIN_PASSWORD=""
 if [ -f "${ONE_TIME_PASSWORD}" ]; then

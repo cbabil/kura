@@ -17,8 +17,8 @@ async function show(view: string, change: (api: Api) => Partial<Api> = () => ({}
 describe("Settings › General: Kura's certificate", () => {
   it('offers the certificate to everyone, with the fingerprint to check it by', async () => {
     await show('General', undefined, GUEST)
-    const link = await screen.findByRole('link', { name: "Download Kura's certificate" })
-    expect(link).toHaveAttribute('href', '/ca.crt')
+    const link = await screen.findByRole('link', { name: 'Set up this device' })
+    expect(link).toHaveAttribute('href', '/trust')
     expect(screen.getByText(/open there without a warning/)).toBeInTheDocument()
     expect(screen.getByText('SHA-256 fingerprint')).toBeInTheDocument()
     expect(screen.getByText(/^5F:1C:/)).toBeInTheDocument()
@@ -27,11 +27,11 @@ describe("Settings › General: Kura's certificate", () => {
   it('says nothing on a server that has no authority yet', async () => {
     await show('General', () => ({ authority: () => Promise.reject(new ApiError('not_found')) }))
     await screen.findByLabelText('Server name')
-    expect(screen.queryByRole('link', { name: "Download Kura's certificate" })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Set up this device' })).toBeNull()
   })
 
   it('is offered in French too', async () => {
     await show('General', undefined, CHRIS, 'fr')
-    expect(await screen.findByRole('link', { name: 'Télécharger le certificat de Kura' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Configurer cet appareil' })).toBeInTheDocument()
   })
 })

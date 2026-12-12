@@ -44,6 +44,19 @@ desktop_cert_trusted() {
             "https://localhost:${HTTPS_PORT}/" | grep -q '<div id="root">'
 }
 
+# How a device comes to trust it (ADR-046), with no sign-in: the page, the
+# Apple profile carrying the same certificate, and the fingerprint, which
+# the login screen shows too
+desktop_trust_guide() {
+    local ca="${OUT}/kura-ca.crt" profile="${OUT}/kura.mobileconfig" print
+    [ -s "${ca}" ] && curl -sk --max-time 10 "${DESKTOP_URL}/trust" | grep -q '<div id="root">' &&
+        curl -sk --max-time 10 -o "${profile}" "${DESKTOP_URL}/kura.mobileconfig" &&
+        grep -q 'com.apple.security.root' "${profile}" &&
+        grep -qF "$(grep -v -- '-----' "${ca}" | tr -d '\n')" "${profile}" &&
+        print="$(curl -sk --max-time 10 "${DESKTOP_URL}/api/authority" | jq -r .fingerprint)" &&
+        [ "${#print}" = 95 ] && ssh_run "grep -qF 'SHA-256 ${print:0:11}' /etc/issue"
+}
+
 # Sign-in with the login user's password (PAM, even where SSH refuses
 # passwords), then the session cookie names the user
 desktop_signin() {

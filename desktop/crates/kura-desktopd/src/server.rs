@@ -116,6 +116,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/api/login", post(auth::login).layer(DefaultBodyLimit::max(MAX_LOGIN_BYTES)))
         .route("/api/logout", post(auth::logout))
         .route("/ca.crt", get(authority::certificate))
+        .route("/kura.mobileconfig", get(authority::profile))
         .route("/api/authority", get(authority::fingerprint))
         .route("/api/system", get(api::system))
         // Prefs::parse owns the size limit, so an oversized body gets the JSON 413.

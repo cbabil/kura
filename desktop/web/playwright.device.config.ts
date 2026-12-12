@@ -11,6 +11,9 @@ export default defineConfig({
   ...base,
   testDir: 'e2e-device',
   timeout: 60_000,
+  // Its own folder for traces: CI runs two boot tests at once, and each run
+  // empties its output folder as it starts, the other's traces with it.
+  outputDir: `${process.env.KURA_DEVICE_SHOTS ?? '.'}/playwright-results`,
   webServer: undefined,
   use: { ...base.use, baseURL: process.env.KURA_DEVICE_URL, ignoreHTTPSErrors: true },
 })
